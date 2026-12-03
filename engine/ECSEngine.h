@@ -18,6 +18,12 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 
+/*
+ - Now minimizing the amount of code run in ECSEngine
+ - ECSEngine now handles running Scenes (see Scene.h)
+ - When told to run, runs the top scene continuously 
+*/
+
 namespace ECSEngine {
 
 template <typename... Components>
@@ -46,6 +52,24 @@ public:
     WindowManager& GetWindowManager() override { return mWindowManager; }
 
     SystemManager<Components...>& GetSystemManager() { return mSystemManager; }
+
+    std::shared_ptr<SceneView<Components...>> GetScene() override
+	{
+		return mScenes.back();
+	}
+	std::shared_ptr<SceneView<Components...>> MakeScene() override
+	{
+		auto ptr = new ECSScene<Components...>(mWindowManager);
+		return std::shared_ptr<ECSScene<Components...>>(ptr);
+	}
+	void AddScene(std::shared_ptr<SceneView<Components...>> scene) override
+	{
+		mNewScenes.push_back(scene);
+	}
+	void PopScene()
+	{
+		mScenes.pop_back();
+	}
 
 private:
     bool ProcessEvents();
