@@ -4,6 +4,7 @@
 #include <unordered_map>
 
 #include "MathUtil.h"
+#include "SFML/Graphics/Shader.hpp"
 #include "SpriteManager.h"
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
@@ -17,6 +18,16 @@ public:
     SpriteID textureID;
     Rect bounds;
     bool worldSpace;  // If false, this sprite is drawn in screen space instead of world space
+
+    //Test Ideas for part 3
+    //Have a name like "jump1" or "run1", "run2", etc.
+    std::unordered_map<std::string, SpriteID*> sprites;
+
+    //Could set the default to the game and then just change it for stuff that's on a different layer
+    int currLayer;
+
+    //Remember to apply when drawing
+    sf::Shader shader;
 private:
 };
 
