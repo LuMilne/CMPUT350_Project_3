@@ -95,7 +95,22 @@ template <typename... Components>
 ECSEngine<Components...>::~ECSEngine() {}
 
 template <typename... Components>
-void ECSEngine<Components...>::Run() {}
+void ECSEngine<Components...>::Run() {
+    auto window = mWindowManager.GetWindow();
+    std::cout << "ECSEngine::Run()\n";
+    while (window->isOpen()) {
+        // Clear window for new frame
+        window->clear(sf::Color::Black);
+        mSystemManager.Run(this);
+        // Display window
+        window->display();
+    }
+
+    // Draw window
+    window->clear(sf::Color::Black);
+    window->display();
+    //TODO: We may need to handle scenes here so this part may not be done
+}
 
 template <typename... Components>
 bool ECSEngine<Components...>::ProcessEvents() {
