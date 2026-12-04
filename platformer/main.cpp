@@ -44,7 +44,7 @@ int main(int argc, char* argv[]) {
 
     // Load maps
 
-    // Place player
+    // Place playerr
 
     // Setup score component
 
