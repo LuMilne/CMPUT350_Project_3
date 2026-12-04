@@ -25,7 +25,11 @@ private:
 	sf::Texture mTexture;
 	std::unordered_map<std::string, SpriteID> mSpriteMap;
 	std::vector<sf::Sprite> mSprites;
+    SpriteID nextID = 0;
 
+    //How we had ours:
+    std::unordered_map<SpriteID,sf::Texture>  mTextures;
+    std::unordered_map<SpriteID,sf::Sprite>  mSpriteOld;
 };
 
 }  // namespace ECSEngine
