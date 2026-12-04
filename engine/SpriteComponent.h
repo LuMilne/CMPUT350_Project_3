@@ -25,6 +25,8 @@ public:
 
     //Could set the default to the game and then just change it for stuff that's on a different layer
     int currLayer;
+    //Or
+    //enum Layer {Background1, Background2, Background3, Level, Pause, MainMenu};
 
     //Remember to apply when drawing
     sf::Shader shader;
