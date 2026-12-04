@@ -23,7 +23,8 @@ class SystemManager {
 public:
     bool Run(EngineView<Components...>* scene, SceneView<Components...> *scene) {
         for (auto& system : mSystems) {
-            if (system->Run(scene) == kExit)  // system wants to exit
+            auto response = system->Run(scene);
+            if (response == kExit)  // system wants to exit
             {
                 std::cout << system->GetName() << " requested exit from system manager\n";
                 return false;
