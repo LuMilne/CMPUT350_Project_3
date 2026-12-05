@@ -21,7 +21,7 @@ public:
 template <typename... Components>
 class SystemManager {
 public:
-    bool Run(EngineView<Components...>* scene, SceneView<Components...> *scene) {
+    bool Run(EngineView<Components...>* engine, SceneView<Components...> *scene) {
         for (auto& system : mSystems) {
             auto response = system->Run(scene);
             if (response == kExit)  // system wants to exit
