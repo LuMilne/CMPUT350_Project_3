@@ -1,8 +1,9 @@
 #pragma once
 
 #include <bitset>
-#include <unordered_map>
+#include <map>
 #include <stdexcept>
+#include <unordered_map>
 
 #include "CameraComponent.h"
 #include "EntityManager.h"
@@ -22,11 +23,14 @@ public:
         return name;
     }
 
+
     tSystemReturn Run(EngineView<Components...>* engine) override {
         auto& entMg = engine->GetEntityManager();
         auto& winMg = engine->GetWindowManager();
         auto& spriteMg = engine->GetSpriteManager();
         auto window = winMg.GetWindow();
+
+        std::vector<std::pair<int, sf::Sprite>> drawSprites;
         // Iterate and draw any entity with a SpriteComponent
         for(auto it = entMg.cbegin(); it != entMg.cend(); it++) {
             // Check for SpriteComponent and LocationComponent
@@ -51,6 +55,11 @@ public:
                         location.loc.y + spriteComp.bounds.topLeft.y
                     ));
 
+                    //Parallax
+                    mParallax[spriteComp.currLayer] = 1 - (spriteComp.currLayer / 10 + 10);
+                    float scale = 1 - (mParallax.find(spriteComp.currLayer) == mParallax.end() ? 1 : mParallax.find(spriteComp.currLayer)->second);
+                    screenPosition.x += scale * winMg.WorldtoWindow(winMg.getWorldCenter().x);
+
                     sprite.setPosition({screenPosition.x, screenPosition.y});
 
                     // Scale (from texture dimzensions to screen-space dimensions)
@@ -69,12 +78,28 @@ public:
                     sprite.setScale({spriteComp.bounds.width / textureSize.x, spriteComp.bounds.height / textureSize.y});
                 }
 
+                drawSprites.emplace_back(spriteComp.currLayer, sprite);
+
                 // Draw sprite
                 window->draw(sprite);
             }
         }
+
+        //Sort from: https://www.geeksforgeeks.org/cpp/sort-a-list-of-pairs-in-cpp/
+        //Accessed 2026-12-05 11:25pm
+        drawSprites.std::sort([](const auto& a, const auto& b) {
+            return a.first < b.first;
+        });
+
+        for (const auto& entry : drawSprites) {
+            window->draw(entry.second);
+        }
         return kContinue;
     }
+
+private:
+    //Layer, Scale
+    std::map<int, float> mParallax;
 };
 
 }  // namespace ECSEngine

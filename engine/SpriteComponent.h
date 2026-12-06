@@ -23,6 +23,8 @@ public:
     //Have a name like "jump1" or "run1", "run2", etc.
     std::unordered_map<std::string, SpriteID*> sprites;
 
+    bool WorldScene = true;
+
     //Could set the default to the game and then just change it for stuff that's on a different layer
     int currLayer;
     //Or
