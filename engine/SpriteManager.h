@@ -22,10 +22,11 @@ public:
 
 private:
 	int mRowMinY, mRowMaxY, mColMinX;
-	sf::Texture mTexture;
+	sf::Texture mTexture;   //Our sprite sheet
 	std::unordered_map<std::string, SpriteID> mSpriteMap;
 	std::vector<sf::Sprite> mSprites;
     SpriteID nextID = 0;
+    bool sheetMade = false;
 
     //How we had ours:
     std::unordered_map<SpriteID,sf::Texture>  mTextures;

@@ -56,9 +56,10 @@ public:
                     ));
 
                     //Parallax
-                    mParallax[spriteComp.currLayer] = 1 - (spriteComp.currLayer / 10 + 10);
+                    //Maybe add an if statement or preset the parallax earlier for more control
+                    mParallax[spriteComp.currLayer] = 1 - (spriteComp.currLayer / 10 + 0.1);
                     float scale = 1 - (mParallax.find(spriteComp.currLayer) == mParallax.end() ? 1 : mParallax.find(spriteComp.currLayer)->second);
-                    screenPosition.x += scale * winMg.WorldtoWindow(winMg.getWorldCenter().x);
+                    screenPosition.x += scale * winMg.WorldToWindow(winMg.getWorldCenter().x);
 
                     sprite.setPosition({screenPosition.x, screenPosition.y});
 
@@ -81,7 +82,7 @@ public:
                 drawSprites.emplace_back(spriteComp.currLayer, sprite);
 
                 // Draw sprite
-                window->draw(sprite);
+                //window->draw(sprite);
             }
         }
 
@@ -91,6 +92,7 @@ public:
             return a.first < b.first;
         });
 
+        //Draw SPrites
         for (const auto& entry : drawSprites) {
             window->draw(entry.second);
         }
