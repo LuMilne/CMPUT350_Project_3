@@ -115,7 +115,7 @@ void LoadMap(Engine& engine, const std::string& path, const std::string& file) {
                     }
 
                     ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, background.ow, background.oh), true);
-                    spriteComponent.currLayer = 1;
+                    spriteComponent.currLayer = 0;
                     entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, spriteComponent);
 
 

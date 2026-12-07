@@ -1,5 +1,5 @@
 #pragma once
-#include "ECSEngine.h"
+//#include "ECSEngine.h"
 /*
  - Scenes run the gameplay loop instead of ECSEngine
  - Scenes allow different parts of the game to be coded independently

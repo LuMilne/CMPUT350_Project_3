@@ -1,9 +1,7 @@
 #pragma once
 
 #include <vector>
-
-#include "Scene.h"
-// #include "ECSEngine.h"
+//#include "Scene.h"
 
 namespace ECSEngine {
 
@@ -11,6 +9,7 @@ enum tSystemReturn { kContinue, kExit };
 
 template <typename... Components>
 class EngineView;
+class SceneView;
 
 template <typename... Components>
 class System {
