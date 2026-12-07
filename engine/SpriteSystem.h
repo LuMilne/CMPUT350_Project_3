@@ -23,6 +23,36 @@ public:
         return name;
     }
 
+    void SetLayerParallax(int currLayer) {
+        switch(currLayer) {
+            case 0:
+                mParallax[currLayer] = 0.5;
+                break;
+            case 1:
+                mParallax[currLayer] = 0.3;
+                break;
+            case 2:
+                mParallax[currLayer] = 0.1;
+                break;
+            case 3:
+                mParallax[currLayer] = 0;
+                break;
+            case 4:
+                mParallax[currLayer] = 0;
+                break;
+            case 5:
+                mParallax[currLayer] = 0;
+                break;
+            case 6:
+                mParallax[currLayer] = 0;
+                break;
+            case 7:
+                mParallax[currLayer] = 0;
+                break;
+
+        }
+    }
+
 
     tSystemReturn Run(EngineView<Components...>* engine) override {
         auto& entMg = engine->GetEntityManager();
@@ -57,9 +87,9 @@ public:
 
                     //Parallax
                     //Maybe add an if statement or preset the parallax earlier for more control
-                    mParallax[spriteComp.currLayer] = 1 - (spriteComp.currLayer / 10 + 0.1);
+                    SetLayerParallax(spriteComp.currLayer);
                     float scale = 1 - (mParallax.find(spriteComp.currLayer) == mParallax.end() ? 1 : mParallax.find(spriteComp.currLayer)->second);
-                    screenPosition.x += scale * winMg.WorldToWindow(winMg.getWorldCenter().x);
+                    screenPosition.x += scale * winMg.WorldToWindow(winMg.GetWorldCenter().x);
 
                     sprite.setPosition({screenPosition.x, screenPosition.y});
 
