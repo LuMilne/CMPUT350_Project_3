@@ -15,6 +15,9 @@ namespace ECSEngine {
 // This is only defined if an entity also has a LocationComponent.
 class SpriteComponent {
 public:
+    SpriteComponent() = default;
+    SpriteComponent(SpriteID textureID, const Rect& bounds, bool worldSpace = true)
+        : textureID(textureID), bounds(bounds), worldSpace(worldSpace) {}
     SpriteID textureID;
     Rect bounds;
     bool worldSpace;  // If false, this sprite is drawn in screen space instead of world space
@@ -26,12 +29,12 @@ public:
     bool WorldScene = true;
 
     //Could set the default to the game and then just change it for stuff that's on a different layer
-    int currLayer;
+    int currLayer = 0;
     //Or
     //enum Layer {Background1, Background2, Background3, Level, Pause, MainMenu};
 
     //Remember to apply when drawing
-    sf::Shader shader;
+    sf::Shader* shader = nullptr;
 private:
 };
 
