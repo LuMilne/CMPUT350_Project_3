@@ -54,7 +54,7 @@ public:
     }
 
 
-    tSystemReturn Run(EngineView<Components...>* engine) override {
+    tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
         auto& entMg = engine->GetEntityManager();
         auto& winMg = engine->GetWindowManager();
         auto& spriteMg = engine->GetSpriteManager();
@@ -118,7 +118,7 @@ public:
 
         //Sort from: https://www.geeksforgeeks.org/cpp/sort-a-list-of-pairs-in-cpp/
         //Accessed 2026-12-05 11:25pm
-        drawSprites.std::sort([](const auto& a, const auto& b) {
+        drawSprites.std::stable_sort([](const auto& a, const auto& b) { //NOTE: When I add "SceneView<Components...> *scene" to the constructor, sort breaks(??? HUH)
             return a.first < b.first;
         });
 

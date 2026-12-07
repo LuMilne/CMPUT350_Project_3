@@ -17,6 +17,7 @@
 #include "WindowManager.h"
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
+#include "Scene.h"
 
 /*
  - Now minimizing the amount of code run in ECSEngine

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <vector>
+
+#include "Scene.h"
 // #include "ECSEngine.h"
 
 namespace ECSEngine {
