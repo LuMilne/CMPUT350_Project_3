@@ -54,16 +54,16 @@ public:
 
     SystemManager<Components...>& GetSystemManager() { return mSystemManager; }
 
-    std::shared_ptr<SceneView<Components...>> GetScene() override
+    std::shared_ptr<SceneView<Components...>> GetScene()
 	{
 		return mScenes.back();
 	}
-	std::shared_ptr<SceneView<Components...>> MakeScene() override
+	std::shared_ptr<SceneView<Components...>> MakeScene()
 	{
 		auto ptr = new ECSScene<Components...>(mWindowManager);
 		return std::shared_ptr<ECSScene<Components...>>(ptr);
 	}
-	void AddScene(std::shared_ptr<SceneView<Components...>> scene) override
+	void AddScene(std::shared_ptr<SceneView<Components...>> scene)
 	{
 		mNewScenes.push_back(scene);
 	}
@@ -81,6 +81,8 @@ private:
     SpriteManager mSpriteManager;
     SoundManager mSoundManager;
     WindowManager mWindowManager;
+    std::vector<std::shared_ptr<SceneView<Components...>>> mScenes;
+    std::vector<std::shared_ptr<SceneView<Components...>>> mNewScenes;
 
     // For debugging - pause and step the engine
     bool running, step;
