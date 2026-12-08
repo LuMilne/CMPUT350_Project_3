@@ -107,7 +107,7 @@ void LoadMap(Engine& engine, const std::string& file) {
 
 
     //Makes the entites for the background and adds the components
-    if (file == gResourcePath + "sky.map") {
+    if (file == "sky.map") {
         {
             int rowsY = 0;
             for (auto it: background.rows) {
@@ -137,7 +137,7 @@ void LoadMap(Engine& engine, const std::string& file) {
         }
     }
     //Foreground creation
-    if (file == gResourcePath + "world.map") {
+    if (file == "world.map") {
         const auto stars = spriteManager.RegisterTexture(
         gResourcePath + "spritesheet-tiles-default.png", ECSEngine::Rect({960, 192}, 64, 64));
 

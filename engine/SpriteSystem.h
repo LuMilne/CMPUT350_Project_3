@@ -95,7 +95,7 @@ public:
                     sprite.setPosition({screenPosition.x, screenPosition.y});
 
                     // Scale (from texture dimzensions to screen-space dimensions)
-                    const auto spriteSize = sprite.getTexture().getSize();
+                    const auto spriteSize = sprite.getTextureRect().size;
                     const float screenWidth = winMg.WorldToWindow(spriteComp.bounds.width);
                     const float screenHeight = winMg.WorldToWindow(spriteComp.bounds.height);
 
