@@ -23,8 +23,6 @@ public:
     bool worldSpace;  // If false, this sprite is drawn in screen space instead of world space
 
     //Test Ideas for part 3
-    //Have a name like "jump1" or "run1", "run2", etc.
-    std::unordered_map<std::string, SpriteID*> sprites;
 
     bool WorldScene = true;
 
