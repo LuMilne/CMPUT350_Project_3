@@ -1,5 +1,9 @@
+#include <filesystem>
 #include <fstream>
+#include <stdexcept>
 
+#include "AnimationComponent.h"
+#include "AnimationSystem.h"
 #include "CameraSystem.h"
 #include "CollisionComponent.h"
 #include "CollisionLateSystem.h"
@@ -10,6 +14,7 @@
 #include "InputComponent.h"
 #include "InputSystem.h"
 #include "LocationComponent.h"
+#include "MapParser.h"
 #include "MathUtil.h"
 #include "MovementSystem.h"
 #include "ScoreComponent.h"
@@ -19,16 +24,237 @@
 #include "SpriteComponent.h"
 #include "SpriteManager.h"
 #include "SpriteSystem.h"
+#include "MapParser.h"
+#include "ShaderManager.h"
 
-std::string gResourcePath = "../assets/";
+namespace fs = std::filesystem;
+
+/**
+ * @brief Searches for 'assets' directory, starting from working directory and moving up until project directory is searched
+ *
+ * @throws runtime_error if no 'assets' directory is found from .exe directory to project directory.
+ * @returns path to 'assets' directory
+ */
+std::string getAssetPath() {
+    try {
+        // Get current working directory
+        fs::path currentDir = fs::current_path();
+        // Search for asset directory
+        while(!currentDir.empty()) {
+            // Attempt to get ./assets from current directory
+            fs::path checkDir = currentDir / "assets";
+            if(fs::exists(checkDir)) {  // return path if found
+                return (checkDir / "").string();
+            }
+
+            // If assets directory is not found
+            // Throw error if at project root directory
+            if(currentDir.filename().string() == "CMPUT350-Project3") {
+                break;
+            }
+            // Otherwise move up one directory and repeat
+            currentDir = currentDir.parent_path();
+        }
+        throw std::runtime_error("Assets directory not found");
+    }
+    catch(std::runtime_error e) {
+        std::cerr << e.what();
+    }
+}
+
+std::string gResourcePath = getAssetPath();
+//std::string gResourcePath = "../assets/";
 #define COMPONENTS                                                                             \
     ECSEngine::LocationComponent, ECSEngine::MovementComponent, ECSEngine::CollisionComponent, \
         ECSEngine::SpriteComponent, ECSEngine::SpawnComponent, ECSEngine::CameraComponent,     \
         ECSEngine::CameraFollower, ECSEngine::InputComponent, ECSEngine::GravityComponent,     \
-        ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent
+        ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent, ECSEngine::AnimationComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
-void LoadMap(Engine& engine, const std::string& path, const std::string& file) {}
+void LoadMap(Engine& engine, const std::string& file) {
+
+    ECSEngine::MapData background;
+    ECSEngine::MapData foreground;
+
+    ECSEngine::EntityManager<COMPONENTS>& entityManager = engine.GetEntityManager();
+    ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
+
+    try {
+        if (!ECSEngine::ParseMap(gResourcePath, file, background)) {
+            std::cout << "gResourcePath: " << gResourcePath << '\n';
+            throw std::runtime_error("Failed to load map at path: " + gResourcePath + "sky.map");
+        }
+    }
+    catch(const std::runtime_error e) {
+        std::cerr << e.what();
+        return;
+    }
+
+    try {
+        if (!ECSEngine::ParseMap(gResourcePath, file, foreground)) {
+            std::cout << "gResourcePath: " << gResourcePath << '\n';
+            throw std::runtime_error("Failed to load map at path: " + gResourcePath + "world.map");
+        }
+    }
+    catch(const std::runtime_error e) {
+        std::cerr << e.what();
+        return;
+    }
+
+    // Register parsed texture information into sprites
+    for (auto& it: background.entries) {
+        it.second.id = spriteManager.RegisterTexture(it.second.path, it.second.source);
+    }
+    for (auto& it: foreground.entries) {
+        it.second.id = spriteManager.RegisterTexture(it.second.path, it.second.source);
+    }
+
+
+    //Makes the entites for the background and adds the components
+    if (file == "sky.map") {
+        {
+            int rowsY = 0;
+            for (auto it: background.rows) {
+                int rowsX = 0;
+                for (char c : it) {
+
+                    std::string name = "tile" + std::to_string(rowsX) + "x" + std::to_string(rowsY);
+                    auto tile = entityManager.CreateEntity(name);
+                    entityManager.AddComponent<ECSEngine::LocationComponent>(tile, ECSEngine::LocationComponent({background.otlx + rowsX * background.ow, background.otly + rowsY * background.oh}));
+
+                    ECSEngine::EntityID texID;
+                    for (auto &e : background.entries) {
+                        if (c == e.first) {
+                            texID = e.second.id;
+                        }
+                    }
+
+                    ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, background.ow, background.oh), true);
+                    if (c != 'w' && c != 'b') {
+                        spriteComponent.currLayer = 1;
+                    }if (c == 'v'){
+                        spriteComponent.currLayer = 2;
+                    }else {
+                        spriteComponent.currLayer = 0;
+                    }
+                    entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, spriteComponent);
+
+
+                    rowsX++;
+                }
+                rowsY++;
+            }
+        }
+    }
+    //Foreground creation
+    if (file == "world.map") {
+        const auto stars = spriteManager.RegisterTexture(
+        gResourcePath + "spritesheet-tiles-default.png", ECSEngine::Rect({960, 192}, 64, 64));
+
+        {
+            int rowsY = 0;
+            for (auto it: foreground.rows) {
+                int rowsX = 0;
+                for (char c : it) {
+                    if (c == '.') {
+                        rowsX++;
+                        continue;
+                    }
+                    std::string name = "tile" + std::to_string(rowsX) + "x" + std::to_string(rowsY);
+                    auto tile = entityManager.CreateEntity(name);
+                    entityManager.AddComponent<ECSEngine::LocationComponent>(tile, ECSEngine::LocationComponent({foreground.otlx + rowsX * foreground.ow, foreground.otly + rowsY * foreground.oh}));
+
+                    ECSEngine::EntityID texID;
+                    ECSEngine::CollisionComponent colision{};
+                    colision.doesDamage = 0;
+                    colision.staticEntity = 1;
+
+                    for (auto &e : foreground.entries) {
+                        if (c == e.first) {
+                            texID = e.second.id;
+                            if (c == 'S') {
+                                //Makes Spawner
+                                ECSEngine::SpawnComponent spawn{};
+                                spawn.spawnTextureID = stars;
+                                spawn.timeToNextSpawn = 60;
+                                spawn.timeBetweenSpawns = 120;
+                                spawn.totalSpawns = 999999;
+                                spawn.spawnType = "stars";
+                                entityManager.AddComponent<ECSEngine::SpawnComponent>(tile, spawn);
+
+                                colision.staticEntity = 0;
+                                continue;
+                            } if (c == 'x') {
+                                colision.doesDamage = 1;
+                            }
+                            //Sets the entities colision box
+                            colision.collisionBox = e.second.bounds;
+                            colision.previousCollisionBox = e.second.bounds;
+                        }
+                    }
+
+                    entityManager.AddComponent<ECSEngine::CollisionComponent>(tile, colision);
+
+                    ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, foreground.ow, foreground.oh), true);
+
+                    spriteComponent.currLayer = 3;
+
+                    entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, spriteComponent);
+
+                    rowsX++;
+                }
+                rowsY++;
+            }
+        }
+    }
+}
+
+ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManager, ECSEngine::SpriteManager& spriteManager) {
+    auto player = entityManager.CreateEntity("player");
+
+    auto texture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,640}, 128, 128));
+    float playerScale = 0.7f;
+    ECSEngine::SpriteComponent spriteComponent{};
+    spriteComponent.textureID = texture;
+    spriteComponent.bounds = ECSEngine::Rect({0,0}, 128 * playerScale, 128* playerScale);
+    spriteComponent.worldSpace = true;
+    spriteComponent.shaderName = "coreShader";
+    entityManager.AddComponent<ECSEngine::SpriteComponent>(player, spriteComponent);
+
+    ECSEngine::CollisionComponent collisionComponent{};
+    collisionComponent.collisionBox = ECSEngine::Rect({20 * playerScale,25 * playerScale}, 90 * playerScale, 100 * playerScale);
+    collisionComponent.previousCollisionBox = collisionComponent.collisionBox;
+    collisionComponent.staticEntity = 0;
+    entityManager.AddComponent<ECSEngine::CollisionComponent>(player, collisionComponent);
+
+    ECSEngine::LocationComponent locationComponent{{768, 512}};
+    entityManager.AddComponent<ECSEngine::LocationComponent>(player, locationComponent);
+
+    ECSEngine::MovementComponent movementComponent{{0, 0}};
+    entityManager.AddComponent<ECSEngine::MovementComponent>(player, movementComponent);
+
+    ECSEngine::RespawnComponent respawnComponent{{768, 512}};
+    entityManager.AddComponent<ECSEngine::RespawnComponent>(player, respawnComponent);
+
+    ECSEngine::GravityComponent gravityComponent{{0.f, 2.f}};
+    entityManager.AddComponent<ECSEngine::GravityComponent>(player, gravityComponent);
+
+    ECSEngine::InputComponent inputComponent{player};
+    inputComponent.lastDash = 0;
+    entityManager.AddComponent<ECSEngine::InputComponent>(player, inputComponent);
+
+    ECSEngine::AnimationComponent animationComponent{};
+    auto jumpTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,0}, 128, 128));
+    auto runLeftTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,512}, 128, 128));
+    auto runRightTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,384}, 128, 128));
+    animationComponent.animations["jump"].frames.push_back(jumpTexture);
+    animationComponent.animations["runLeft"].frames.push_back(runLeftTexture);
+    animationComponent.animations["runRight"].frames.push_back(runRightTexture);
+    animationComponent.animations["normal"].frames.push_back(texture);
+    entityManager.AddComponent<ECSEngine::AnimationComponent>(player, animationComponent);
+
+    return player;
+}
 
 int main(int argc, char* argv[]) {
     if (argc >= 3 && argv[1] == std::string("-path")) {
@@ -40,15 +266,62 @@ int main(int argc, char* argv[]) {
     // Engine test code
     Engine engine(1024, 768, "Test Engine");
 
+    ECSEngine::EntityManager<COMPONENTS>& entityManager = engine.GetEntityManager();
+    ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
+
+    // Load shader
+    ECSEngine::ShaderManager& shaderManager = engine.GetShaderManager();
+    shaderManager.RegisterShader(
+        gResourcePath + "main.vert",
+        gResourcePath + "main.frag",
+        "coreShader"
+    );
+
     // Load sounds
+    auto& soundManager = engine.GetSoundManager();
+    for (std::string name : {"error_008", "footstep_grass_003", "footstep_snow_001",
+        "laserLarge_000", "sfx_gem", "sfx_jump", "sfx_jump-high"}) {
+        soundManager.RegisterSound(gResourcePath + name + ".ogg", name);
+        }
 
     // Load maps
+    LoadMap(engine,"sky.map");
+    LoadMap(engine, "world.map");
 
     // Place player
+    auto player = makePlayer(entityManager, spriteManager);
 
     // Setup score component
+    ECSEngine::ScoreComponent score{};
+    score.score = 0;
+
+    for (int i = 0; i < 10; i++) {
+        score.digitTextureID[i] = spriteManager.RegisterTexture(
+            gResourcePath + "spritesheet-tiles-default.png",
+            ECSEngine::Rect(ECSEngine::Point2D(832, 832 - 64 * i), 64.0f, 64.0f)
+        );
+    }
+    for (int i = 0; i < 3; i ++) {
+        std::string scoreName = "ScoreEntity" + std::to_string(i);
+        score.digitID[i] = entityManager.CreateEntity(scoreName);
+        entityManager.AddComponent<ECSEngine::SpriteComponent>(score.digitID[i], ECSEngine::SpriteComponent(score.digitTextureID[0], ECSEngine::Rect({0, 0}, 64, 64), false));
+        //Get sprite set location
+        entityManager.AddComponent<ECSEngine::LocationComponent>(score.digitID[i], ECSEngine::LocationComponent(ECSEngine::Point2D({0 + 40 * i, 0})));
+    }
+
+    auto scoreEntity = entityManager.CreateEntity("Score");
+    entityManager.AddComponent<ECSEngine::ScoreComponent>(scoreEntity, score);
 
     // Setup Camera
+    auto cameraEntity = entityManager.CreateEntity("Camera");
+    const auto playerLoc = entityManager.GetComponent<ECSEngine::LocationComponent>(player);
+    ECSEngine::CameraComponent camera{};
+    //TODO: THIS IS JUST TEMP VALUE MAKE PROPER LATER
+    camera.position = ECSEngine::Point2D(playerLoc.loc.x, playerLoc.loc.y - 128);
+    camera.speed = 0;
+    entityManager.AddComponent<ECSEngine::CameraComponent>(cameraEntity, camera);
+    entityManager.AddComponent<ECSEngine::CameraFollower>(cameraEntity, ECSEngine::CameraFollower(player));
+
 
     // Add all systems
     auto& sm = engine.GetSystemManager();
@@ -59,8 +332,10 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::AnimationSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
+
 
     engine.Run();
     return 0;

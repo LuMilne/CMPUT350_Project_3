@@ -9,6 +9,7 @@
 #include "LocationComponent.h"
 #include "MathUtil.h"
 #include "ScoreComponent.h"
+#include "ShaderManager.h"
 #include "SoundManager.h"
 #include "SpawnComponent.h"
 #include "SpriteComponent.h"
@@ -17,6 +18,7 @@
 #include "WindowManager.h"
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
+#include "Scene.h"
 
 /*
  - Now minimizing the amount of code run in ECSEngine
@@ -30,6 +32,7 @@ template <typename... Components>
 class EngineView {
 public:
     virtual SoundManager& GetSoundManager() = 0;
+    virtual ShaderManager& GetShaderManager() = 0;
     virtual SpriteManager& GetSpriteManager() = 0;
     virtual EntityManager<Components...>& GetEntityManager() = 0;
     virtual WindowManager& GetWindowManager() = 0;
@@ -45,6 +48,8 @@ public:
 
     SoundManager& GetSoundManager() override { return mSoundManager; }
 
+    ShaderManager& GetShaderManager() override { return mShaderManager; }
+
     SpriteManager& GetSpriteManager() override { return mSpriteManager; }
 
     EntityManager<Components...>& GetEntityManager() override { return mEntityManager; }
@@ -53,16 +58,16 @@ public:
 
     SystemManager<Components...>& GetSystemManager() { return mSystemManager; }
 
-    std::shared_ptr<SceneView<Components...>> GetScene() override
+    std::shared_ptr<SceneView<Components...>> GetScene()
 	{
 		return mScenes.back();
 	}
-	std::shared_ptr<SceneView<Components...>> MakeScene() override
+	std::shared_ptr<SceneView<Components...>> MakeScene()
 	{
 		auto ptr = new ECSScene<Components...>(mWindowManager);
 		return std::shared_ptr<ECSScene<Components...>>(ptr);
 	}
-	void AddScene(std::shared_ptr<SceneView<Components...>> scene) override
+	void AddScene(std::shared_ptr<SceneView<Components...>> scene)
 	{
 		mNewScenes.push_back(scene);
 	}
@@ -78,8 +83,11 @@ private:
     EntityManager<Components...> mEntityManager;
     SystemManager<Components...> mSystemManager;
     SpriteManager mSpriteManager;
+    ShaderManager mShaderManager;
     SoundManager mSoundManager;
     WindowManager mWindowManager;
+    std::vector<std::shared_ptr<SceneView<Components...>>> mScenes;
+    std::vector<std::shared_ptr<SceneView<Components...>>> mNewScenes;
 
     // For debugging - pause and step the engine
     bool running, step;
@@ -101,7 +109,7 @@ void ECSEngine<Components...>::Run() {
     while (window->isOpen()) {
         // Clear window for new frame
         window->clear(sf::Color::Black);
-        mSystemManager.Run(this);
+        mSystemManager.Run(this, nullptr);  // TODO: Implement scene handling and add in place of nullptr
         // Display window
         window->display();
     }

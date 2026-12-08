@@ -19,7 +19,7 @@ public:
         return name;
     }
 
-    tSystemReturn Run(EngineView<Components...>* engine) override {
+    tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
         // Get window
         auto& winMg = engine->GetWindowManager();
         auto window = winMg.GetWindow();
