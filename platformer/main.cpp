@@ -126,7 +126,13 @@ void LoadMap(Engine& engine, const std::string& file) {
                     }
 
                     ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, background.ow, background.oh), true);
-                    spriteComponent.currLayer = 0;
+                    if (c != 'w' && c != 'b') {
+                        spriteComponent.currLayer = 1;
+                    }if (c == 'v'){
+                        spriteComponent.currLayer = 2;
+                    }else {
+                        spriteComponent.currLayer = 0;
+                    }
                     entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, spriteComponent);
 
 
@@ -183,9 +189,13 @@ void LoadMap(Engine& engine, const std::string& file) {
                         }
                     }
 
-                    entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, ECSEngine::SpriteComponent(texID, ECSEngine::Rect({0,0}, foreground.ow, foreground.oh), true));
-
                     entityManager.AddComponent<ECSEngine::CollisionComponent>(tile, colision);
+
+                    ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, foreground.ow, foreground.oh), true);
+
+                    spriteComponent.currLayer = 3;
+
+                    entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, spriteComponent);
 
                     rowsX++;
                 }

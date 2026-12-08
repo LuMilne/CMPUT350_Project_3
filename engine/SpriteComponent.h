@@ -29,7 +29,7 @@ public:
     bool WorldScene = true;
 
     //Could set the default to the game and then just change it for stuff that's on a different layer
-    int currLayer = 0;
+    int currLayer = 3;
     //Or
     //enum Layer {Background1, Background2, Background3, Level, Pause, MainMenu};
 

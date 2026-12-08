@@ -36,7 +36,7 @@ public:
                 mParallax[currLayer] = 0.1;
                 break;
             case 3:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 1;
                 break;
             case 4:
                 mParallax[currLayer] = 0;
@@ -124,7 +124,7 @@ public:
         //});
         //Sort from: https://stackoverflow.com/questions/279854/how-do-i-sort-a-vector-of-pairs-based-on-the-second-element-of-the-pair
         //Accessed 2026-12-07 7:51
-        std::sort(drawSprites.begin(), drawSprites.end(), [](auto& a, auto& b) {
+        std::stable_sort(drawSprites.begin(), drawSprites.end(), [](auto& a, auto& b) {
             return a.first < b.first;
         });
 
