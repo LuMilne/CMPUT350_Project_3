@@ -22,6 +22,7 @@
 #include "SpriteManager.h"
 #include "SpriteSystem.h"
 #include "MapParser.h"
+#include "ShaderManager.h"
 
 namespace fs = std::filesystem;
 
@@ -214,6 +215,7 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
     spriteComponent.textureID = texture;
     spriteComponent.bounds = ECSEngine::Rect({0,0}, 128 * playerScale, 128* playerScale);
     spriteComponent.worldSpace = true;
+    spriteComponent.shaderName = "coreShader";
     entityManager.AddComponent<ECSEngine::SpriteComponent>(player, spriteComponent);
 
     ECSEngine::CollisionComponent collisionComponent{};
@@ -253,6 +255,14 @@ int main(int argc, char* argv[]) {
 
     ECSEngine::EntityManager<COMPONENTS>& entityManager = engine.GetEntityManager();
     ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
+
+    // Load shader
+    ECSEngine::ShaderManager& shaderManager = engine.GetShaderManager();
+    shaderManager.RegisterShader(
+        gResourcePath + "main.vert",
+        gResourcePath + "main.frag",
+        "coreShader"
+    );
 
     // Load sounds
     auto& soundManager = engine.GetSoundManager();
