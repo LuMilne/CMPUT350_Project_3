@@ -4,6 +4,7 @@
 
 #include "AnimationComponent.h"
 #include "AnimationSystem.h"
+#include "CameraComponent.h"
 #include "CameraSystem.h"
 #include "CollisionComponent.h"
 #include "CollisionLateSystem.h"
@@ -214,7 +215,7 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
 
     auto texture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,640}, 128, 128));
     float playerScale = 0.7f;
-    ECSEngine::SpriteComponent spriteComponent{};
+    ECSEngine::SpriteComponent spriteComponent;
     spriteComponent.textureID = texture;
     spriteComponent.bounds = ECSEngine::Rect({0,0}, 128 * playerScale, 128* playerScale);
     spriteComponent.worldSpace = true;
@@ -321,12 +322,12 @@ int main(int argc, char* argv[]) {
     // Setup Camera
     auto cameraEntity = entityManager.CreateEntity("Camera");
     const auto playerLoc = entityManager.GetComponent<ECSEngine::LocationComponent>(player);
-    ECSEngine::CameraComponent camera;
+    ECSEngine::CameraComponent camera{};
     //TODO: THIS IS JUST TEMP VALUE MAKE PROPER LATER
     camera.position = ECSEngine::Point2D(playerLoc.loc.x, playerLoc.loc.y - 128);
     camera.speed = 0;
     entityManager.AddComponent<ECSEngine::CameraComponent>(cameraEntity, camera);
-    entityManager.AddComponent<ECSEngine::CameraFollower>(cameraEntity, ECSEngine::CameraFollower(player));
+    entityManager.AddComponent<ECSEngine::CameraFollower>(cameraEntity, ECSEngine::CameraFollower{player});
 
 
     // Add all systems

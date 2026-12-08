@@ -60,7 +60,8 @@ public:
 
     std::shared_ptr<SceneView<Components...>> GetScene()
 	{
-		return mScenes.back();
+        if(!mScenes.empty()) return mScenes.back();
+        return nullptr;
 	}
 	std::shared_ptr<SceneView<Components...>> MakeScene()
 	{
@@ -73,7 +74,7 @@ public:
 	}
 	void PopScene()
 	{
-		mScenes.pop_back();
+        if(!mScenes.empty()) mScenes.pop_back();
 	}
 
 private:
@@ -106,18 +107,22 @@ template <typename... Components>
 void ECSEngine<Components...>::Run() {
     auto window = mWindowManager.GetWindow();
     std::cout << "ECSEngine::Run()\n";
-    while (window->isOpen()) {
-        // Clear window for new frame
+    auto scene = GetScene();
+    while (window->isOpen() && scene) {
+        // Add any new scenes to the top of the stack
+        while(!mNewScenes.empty()) {
+            mScenes.push_back(mNewScenes.pop_back());
+            scene = GetScene();
+        }
         window->clear(sf::Color::Black);
-        mSystemManager.Run(this, nullptr);  // TODO: Implement scene handling and add in place of nullptr
-        // Display window
+        // Run scene on the top of the stack for one frame
+        if(scene->DoOneFrame(this) == kSceneDone) {
+            // Remove a scene when it is done
+            PopScene();
+            scene = GetScene();
+        }
         window->display();
     }
-
-    // Draw window
-    window->clear(sf::Color::Black);
-    window->display();
-    //TODO: We may need to handle scenes here so this part may not be done
 }
 
 template <typename... Components>
