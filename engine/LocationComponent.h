@@ -15,10 +15,12 @@ namespace ECSEngine {
 // - sprite bounding boxes
 // - collision bounding boxes
 struct LocationComponent {
+    LocationComponent(Point2D l): loc(l) {}
     Point2D loc;
 };
 
 struct MovementComponent {
+    MovementComponent(Point2D v): velocity(v) {}
     Point2D velocity;  // Velocity in pixels per second
 };
 
@@ -31,6 +33,7 @@ struct GravityComponent {
 
 // location for respawning
 struct RespawnComponent {
+    RespawnComponent(Point2D l): loc(l) {}
     Point2D loc;
 };
 

@@ -18,6 +18,8 @@ public:
     virtual EntityManager<Components...> &GetEntityManager() = 0;
     virtual WindowManager &GetWindowManager() = 0;
     virtual SystemManager<Components...> &GetSystemManager() = 0;
+    virtual SpriteManager &GetSpriteManager() = 0;
+    virtual SoundManager &GetSoundManager() = 0;
     virtual tSceneReturn DoOneFrame(EngineView<Components...> *engine) = 0;
 };
 
@@ -25,32 +27,43 @@ template <typename... Components>
 class ECSScene : public SceneView<Components...>
 {
 public:
-    EntityManager<Components...> &GetEntityManager() override
-    {
-        return mEntityManager;
-    }
-    WindowManager &GetWindowManager() override
-    {
-        return mWindowManager;
-    }
-    SystemManager<Components...> &GetSystemManager() override
-    {
-        return mSystemManager;
-    }
+    EntityManager<Components...> &GetEntityManager() override { return mEntityManager; }
+    WindowManager &GetWindowManager() override { return mWindowManager; }
+    SystemManager<Components...> &GetSystemManager() override { return mSystemManager; }
+    SpriteManager &GetSpriteManager() override { return mSpriteManager; }
+    SoundManager& GetSoundManager() override { return mSoundManager; }
+
     [[nodiscard]] tSceneReturn DoOneFrame(EngineView<Components...> *engine) override
     {
         if (mSystemManager.Run(engine, this) == kExit)
             return kSceneDone;
         return kSceneContinue;
     }
+    void Run(EngineView<Components...> *engine)
+    {
+        auto window = mWindowManager.GetWindow();
+        std::cout << "ECSEngine::Run()\n";
+        while (window->isOpen()) {
+            // Clear window for new frame
+            window->clear(sf::Color::Black);
+            // Run core loop
+            mSystemManager.Run(engine, this);
+            // Display window
+            window->display();
+        }
+
+        // Draw window
+        window->clear(sf::Color::Black);
+        window->display();
+    }
 private:
     template <typename... T>
     friend class ECSEngine;
-    ECSScene(WindowManager &windowManager)
-    :mWindowManager(windowManager.GetWindow())
-    {}
+    ECSScene(WindowManager &windowManager) :mWindowManager(windowManager.GetWindow()) {}
     EntityManager<Components...> mEntityManager;
     SystemManager<Components...> mSystemManager;
+    SpriteManager mSpriteManager;
+    SoundManager mSoundManager;
     WindowManager mWindowManager;
 };
 }

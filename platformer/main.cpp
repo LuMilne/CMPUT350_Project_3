@@ -67,13 +67,13 @@ std::string gResourcePath = getAssetPath();
         ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
-void LoadMap(Engine& engine, const std::string& file) {
+void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file) {
 
     ECSEngine::MapData background;
     ECSEngine::MapData foreground;
 
-    ECSEngine::EntityManager<COMPONENTS>& entityManager = engine.GetEntityManager();
-    ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
+    ECSEngine::EntityManager<COMPONENTS>& entityManager = scene->GetEntityManager();
+    ECSEngine::SpriteManager& spriteManager = scene->GetSpriteManager();
 
     try {
         if (!ECSEngine::ParseMap(gResourcePath, file, background)) {
@@ -241,19 +241,25 @@ int main(int argc, char* argv[]) {
     // Engine test code
     Engine engine(1024, 768, "Test Engine");
 
-    ECSEngine::EntityManager<COMPONENTS>& entityManager = engine.GetEntityManager();
-    ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
+    // Setup initial Scenes for gameplay
+
+    // SETUP - Core Gameplay Loop
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> coreGame = engine.MakeScene();
+    engine.AddScene(coreGame); 
+
+    ECSEngine::EntityManager<COMPONENTS>& entityManager = coreGame->GetEntityManager();
+    ECSEngine::SpriteManager& spriteManager = coreGame->GetSpriteManager();
 
     // Load sounds
-    auto& soundManager = engine.GetSoundManager();
+    auto& soundManager = coreGame->GetSoundManager();
     for (std::string name : {"error_008", "footstep_grass_003", "footstep_snow_001",
         "laserLarge_000", "sfx_gem", "sfx_jump", "sfx_jump-high"}) {
         soundManager.RegisterSound(gResourcePath + name + ".ogg", name);
         }
 
     // Load maps
-    LoadMap(engine,"sky.map");
-    LoadMap(engine, "world.map");
+    LoadMap(coreGame,"sky.map");
+    LoadMap(coreGame, "world.map");
 
     // Place player
     auto player = makePlayer(entityManager, spriteManager);
@@ -282,7 +288,7 @@ int main(int argc, char* argv[]) {
     // Setup Camera
     auto cameraEntity = entityManager.CreateEntity("Camera");
     const auto playerLoc = entityManager.GetComponent<ECSEngine::LocationComponent>(player);
-    ECSEngine::CameraComponent camera{};
+    ECSEngine::CameraComponent camera;
     //TODO: THIS IS JUST TEMP VALUE MAKE PROPER LATER
     camera.position = ECSEngine::Point2D(playerLoc.loc.x, playerLoc.loc.y - 128);
     camera.speed = 0;
@@ -291,7 +297,7 @@ int main(int argc, char* argv[]) {
 
 
     // Add all systems
-    auto& sm = engine.GetSystemManager();
+    auto& sm = coreGame->GetSystemManager();
     sm.AddSystem(std::make_unique<ECSEngine::CollisionLateSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::InputSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::GravitySystem<COMPONENTS>>());
@@ -302,6 +308,7 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
 
+    // END SETUP - Core Gameplay Loop
 
     engine.Run();
     return 0;
