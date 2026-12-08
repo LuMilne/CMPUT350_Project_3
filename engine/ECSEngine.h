@@ -104,7 +104,7 @@ void ECSEngine<Components...>::Run() {
     while (window->isOpen()) {
         // Clear window for new frame
         window->clear(sf::Color::Black);
-        mSystemManager.Run(this);
+        mSystemManager.Run(this, nullptr);  // TODO: Implement scene handling and add in place of nullptr
         // Display window
         window->display();
     }
