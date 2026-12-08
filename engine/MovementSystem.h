@@ -12,8 +12,7 @@ public:
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
 
-        auto& manager = engine->GetEntityManager();
-        // auto& window = engine->GetWindowManager();
+        auto& manager = scene->GetEntityManager();
 
         for (auto& entities : manager) {
             if (manager.template HasComponent<MovementComponent>(entities.GetID()) && manager.template HasComponent<LocationComponent>(entities.GetID())) {

@@ -11,8 +11,7 @@ public:
 
     tSystemReturn Run(EngineView<Components...> *engine, SceneView<Components...> *scene) override
     {
-        auto& manager = engine->GetEntityManager();
-        // auto& window = engine->GetWindowManager();
+        auto& manager = scene->GetEntityManager();
         std::vector<EntityID> mEntityID;
 
         for (auto& entities : manager) {

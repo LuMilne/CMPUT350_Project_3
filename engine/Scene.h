@@ -20,6 +20,7 @@ public:
     virtual SystemManager<Components...> &GetSystemManager() = 0;
     virtual SpriteManager &GetSpriteManager() = 0;
     virtual SoundManager &GetSoundManager() = 0;
+    virtual ShaderManager &GetShaderManager() = 0;
     virtual tSceneReturn DoOneFrame(EngineView<Components...> *engine) = 0;
 };
 
@@ -32,10 +33,11 @@ public:
     SystemManager<Components...> &GetSystemManager() override { return mSystemManager; }
     SpriteManager &GetSpriteManager() override { return mSpriteManager; }
     SoundManager& GetSoundManager() override { return mSoundManager; }
+    ShaderManager& GetShaderManager() override { return mShaderManager; }
 
     [[nodiscard]] tSceneReturn DoOneFrame(EngineView<Components...> *engine) override
     {
-        if (mSystemManager.Run(engine, this) == kExit)
+        if(!mSystemManager.Run(engine, this))
             return kSceneDone;
         return kSceneContinue;
     }
@@ -59,11 +61,12 @@ public:
 private:
     template <typename... T>
     friend class ECSEngine;
-    ECSScene(WindowManager &windowManager) :mWindowManager(windowManager.GetWindow()) {}
+    ECSScene(WindowManager &windowManager) :mWindowManager(windowManager) {}
     EntityManager<Components...> mEntityManager;
     SystemManager<Components...> mSystemManager;
     SpriteManager mSpriteManager;
     SoundManager mSoundManager;
-    WindowManager mWindowManager;
+    ShaderManager mShaderManager;
+    WindowManager& mWindowManager;
 };
 }

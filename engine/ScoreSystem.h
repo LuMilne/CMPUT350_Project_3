@@ -11,7 +11,7 @@ public:
     }
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& manager = engine->GetEntityManager();
+        auto& manager = scene->GetEntityManager();
 
         for (auto& entities : manager) {
 

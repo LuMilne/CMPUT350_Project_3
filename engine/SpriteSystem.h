@@ -29,28 +29,28 @@ public:
     void SetLayerParallax(int currLayer) {
         switch(currLayer) {
             case 0:
-                mParallax[currLayer] = 0.5;
+                mParallax[currLayer] = 0.5f;
                 break;
             case 1:
-                mParallax[currLayer] = 0.3;
+                mParallax[currLayer] = 0.3f;
                 break;
             case 2:
-                mParallax[currLayer] = 0.1;
+                mParallax[currLayer] = 0.1f;
                 break;
             case 3:
-                mParallax[currLayer] = 1;
+                mParallax[currLayer] = 1.f;
                 break;
             case 4:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 5:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 6:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 7:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
 
         }
@@ -58,10 +58,10 @@ public:
 
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& entMg = engine->GetEntityManager();
-        auto& winMg = engine->GetWindowManager();
-        auto& spriteMg = engine->GetSpriteManager();
-        auto& shaderMg = engine->GetShaderManager();
+        auto& entMg = scene->GetEntityManager();
+        auto& winMg = scene->GetWindowManager();
+        auto& spriteMg = scene->GetSpriteManager();
+        auto& shaderMg = scene->GetShaderManager();
         auto window = winMg.GetWindow();
 
         std::vector<DrawEntry> drawSprites;

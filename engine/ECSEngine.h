@@ -107,11 +107,20 @@ template <typename... Components>
 void ECSEngine<Components...>::Run() {
     auto window = mWindowManager.GetWindow();
     std::cout << "ECSEngine::Run()\n";
+    // Stage first scene
+    if(mNewScenes.empty()) {
+        std::cerr << "ERROR[ECSEngine::Run]: No scenes were loaded.\n";
+        return;
+    }
+    mScenes.push_back(std::move(mNewScenes.back()));
+    mNewScenes.pop_back();
     auto scene = GetScene();
+    // Run scenes
     while (window->isOpen() && scene) {
         // Add any new scenes to the top of the stack
         while(!mNewScenes.empty()) {
-            mScenes.push_back(mNewScenes.pop_back());
+            mScenes.push_back(std::move(mNewScenes.back()));
+            mNewScenes.pop_back();
             scene = GetScene();
         }
         window->clear(sf::Color::Black);

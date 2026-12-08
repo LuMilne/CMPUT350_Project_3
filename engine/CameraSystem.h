@@ -22,8 +22,8 @@ public:
     }
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& manager = engine->GetEntityManager();
-        auto& window = engine->GetWindowManager();
+        auto& manager = scene->GetEntityManager();
+        auto& window = scene->GetWindowManager();
 
         //Checks if we have a camera id yet or not. Saves checking everytime as we only have one
         //  thing thats being followed by the camera

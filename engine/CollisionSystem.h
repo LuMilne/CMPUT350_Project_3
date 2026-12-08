@@ -27,8 +27,8 @@ public:
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
 
-        auto& manager = engine->GetEntityManager();
-        auto& window = engine->GetWindowManager();
+        auto& manager = scene->GetEntityManager();
+        auto& window = scene->GetWindowManager();
         std::vector<EntityID> mTiles;
         std::vector<EntityID> mStars;
         std::vector<EntityID> removed;
@@ -94,25 +94,25 @@ public:
 
             // Bottom Col
             if (oldBox.topLeft.y + oldBox.height <= tileWindow.topLeft.y) {
-                screenShake(engine, manager, playerMovement.velocity);
+                screenShake(scene, manager, playerMovement.velocity);
                 playerLoc.loc.y -= window.WindowToWorld(bottom);
                 playerMovement.velocity.y = 0;
                 playerCol.onGround = 1;
             // Right Col
             } else if (oldBox.topLeft.x + oldBox.width <= tileWindow.topLeft.x) {
-                screenShake(engine, manager, playerMovement.velocity);
+                screenShake(scene, manager, playerMovement.velocity);
                 playerLoc.loc.x -= window.WindowToWorld(right);
                 playerMovement.velocity.x = 0;
                 playerCol.onRightWall = 1;
             // Left Col
             } else if (oldBox.topLeft.x >= tileWindow.topLeft.x + tileWindow.width) {
-                screenShake(engine, manager, playerMovement.velocity);
+                screenShake(scene, manager, playerMovement.velocity);
                 playerLoc.loc.x += window.WindowToWorld(left);
                 playerMovement.velocity.x = 0;
                 playerCol.onLeftWall = 1;
             // Top Col
             } else if (oldBox.topLeft.y >= tileWindow.topLeft.y + tileWindow.height) {
-                screenShake(engine, manager, playerMovement.velocity);
+                screenShake(scene, manager, playerMovement.velocity);
                 playerLoc.loc.y += window.WindowToWorld(top);
                 playerMovement.velocity.y = 0;
                 playerCol.onCeiling = 1;
@@ -136,7 +136,7 @@ public:
 
             if(Collides(starWindow, playerWindow)) {
                 // Play collect sound
-                auto& soundMg = engine->GetSoundManager();
+                auto& soundMg = scene->GetSoundManager();
                 auto& collectSound = soundMg.GetSound("sfx_gem");
                 collectSound.play();
                 // Increment score
@@ -238,7 +238,7 @@ private:
      * @param manager the entity manager
      * @param velocity the player entity's current velocity
      */
-    void screenShake(EngineView<Components...>* engine, EntityManager<Components...>& manager, Point2D velocity) {
+    void screenShake(SceneView<Components...>* scene, EntityManager<Components...>& manager, Point2D velocity) {
         velocity.y = std::max(velocity.y, 0.0f);
         // Get scale of combined velocity
         float totalVel = std::sqrt(velocity.x*velocity.x + velocity.y*velocity.y);
@@ -256,7 +256,7 @@ private:
                 };
                 manager.template AddComponent<CameraShake>(cameraID, cameraShake);
             }
-            auto& soundMg = engine->GetSoundManager();
+            auto& soundMg = scene->GetSoundManager();
             auto& impactSound = soundMg.GetSound("footstep_grass_003");
             impactSound.play();
         }

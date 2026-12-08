@@ -129,6 +129,10 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                             texID = e.second.id;
                         }
                     }
+                    if(!texID) {
+                        std::cerr << "ERROR[main]: texID was not initialized.\n";
+                        return;
+                    }
 
                     ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, background.ow, background.oh), true);
                     if (c != 'w' && c != 'b') {
@@ -192,6 +196,11 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                             colision.collisionBox = e.second.bounds;
                             colision.previousCollisionBox = e.second.bounds;
                         }
+                    }
+
+                    if(!texID) {
+                        std::cerr << "ERROR[main]: texID was not initialized.\n";
+                        return;
                     }
 
                     entityManager.AddComponent<ECSEngine::CollisionComponent>(tile, colision);
@@ -277,7 +286,7 @@ int main(int argc, char* argv[]) {
     ECSEngine::SpriteManager& spriteManager = coreGame->GetSpriteManager();
 
     // Load shader
-    ECSEngine::ShaderManager& shaderManager = engine.GetShaderManager();
+    ECSEngine::ShaderManager& shaderManager = coreGame->GetShaderManager();
     shaderManager.RegisterShader(
         gResourcePath + "main.vert",
         gResourcePath + "main.frag",
@@ -344,6 +353,10 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
 
     // END SETUP - Core Gameplay Loop
+
+    // SETUP - Start Menu
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> startMenu = engine.MakeScene();
+    engine.AddScene(startMenu);
 
     engine.Run();
     return 0;
