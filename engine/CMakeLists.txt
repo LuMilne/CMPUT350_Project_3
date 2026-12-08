@@ -58,6 +58,8 @@ set(ECS_MANAGER_FILES
     SpriteManager.h SpriteManager.cpp
     SystemManager.h
     WindowManager.h WindowManager.cpp
+        AnimationComponent.h
+        AnimationSystem.h
 )
 
 add_library(ECS STATIC
