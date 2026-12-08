@@ -1,13 +1,10 @@
 #pragma once
 
-#include <bitset>
+#include <string>
 #include <unordered_map>
 
 #include "MathUtil.h"
-#include "SFML/Graphics/Shader.hpp"
 #include "SpriteManager.h"
-#include <SFML/Graphics/Sprite.hpp>
-#include <SFML/Graphics/Texture.hpp>
 
 namespace ECSEngine {
 
@@ -31,8 +28,7 @@ public:
     //Or
     //enum Layer {Background1, Background2, Background3, Level, Pause, MainMenu};
 
-    //Remember to apply when drawing
-    sf::Shader* shader = nullptr;
+    std::string shaderName;
 private:
 };
 
