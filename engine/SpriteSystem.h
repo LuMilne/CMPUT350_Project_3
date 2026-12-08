@@ -119,7 +119,12 @@ public:
 
         //Sort from: https://www.geeksforgeeks.org/cpp/sort-a-list-of-pairs-in-cpp/
         //Accessed 2026-12-05 11:25pm
-        drawSprites.std::stable_sort([](const auto& a, const auto& b) { //NOTE: When I add "SceneView<Components...> *scene" to the constructor, sort breaks(??? HUH)
+        //drawSprites.std::sort([](const auto& a, const auto& b) { //NOTE: When I add "SceneView<Components...> *scene" to the constructor, sort breaks(??? HUH)
+            //return a.first < b.first;
+        //});
+        //Sort from: https://stackoverflow.com/questions/279854/how-do-i-sort-a-vector-of-pairs-based-on-the-second-element-of-the-pair
+        //Accessed 2026-12-07 7:51
+        std::sort(drawSprites.begin(), drawSprites.end(), [](auto& a, auto& b) {
             return a.first < b.first;
         });
 
