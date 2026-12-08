@@ -238,6 +238,7 @@ int main(int argc, char* argv[]) {
     std::cout << "Usage: " << argv[0] << " [-path resource_path]\n";
     std::cout << "Using resource path: " << gResourcePath << "\n";
 
+    std::cout << "Made it to run!" << std::endl;
     // Engine test code
     Engine engine(1024, 768, "Test Engine");
 
@@ -252,8 +253,8 @@ int main(int argc, char* argv[]) {
         }
 
     // Load maps
-    LoadMap(engine, "sky.map", gResourcePath + "sky.map");
-    LoadMap(engine, "world.map", gResourcePath + "world.map");
+    LoadMap(engine, gResourcePath + "sky.map","sky.map");
+    LoadMap(engine, gResourcePath + "world.map", "world.map");
 
     // Place player
     auto player = makePlayer(entityManager, spriteManager);

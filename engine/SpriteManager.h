@@ -21,7 +21,7 @@ public:
 
 
 private:
-	int mRowMinY, mRowMaxY, mColMinX;
+	int mRowMinY = 0, mRowMaxY = 0, mColMinX = 0;
 	sf::Texture mTexture;   //Our sprite sheet
 	std::unordered_map<std::string, SpriteID> mSpriteMap;
 	std::vector<sf::Sprite> mSprites;
