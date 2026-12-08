@@ -56,6 +56,10 @@ public:
         }
     }
 
+    void SetParallaxCenter(const Point2D& center) {
+        mParallaxCenter = center;
+    }
+
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
         auto& entMg = scene->GetEntityManager();
@@ -92,8 +96,10 @@ public:
                     //Parallax
                     //Maybe add an if statement or preset the parallax earlier for more control
                     SetLayerParallax(spriteComp.currLayer);
-                    float scale = 1 - (mParallax.find(spriteComp.currLayer) == mParallax.end() ? 1 : mParallax.find(spriteComp.currLayer)->second);
-                    screenPosition.x += scale * winMg.WorldToWindow(winMg.GetWorldCenter().x);
+                    const auto parallax = mParallax.find(spriteComp.currLayer);
+                    const float parallaxFactor = parallax == mParallax.end() ? 1.f : parallax->second;
+                    const float cameraOffset = winMg.GetWorldCenter().x - mParallaxCenter.x;
+                    screenPosition.x += (1.f - parallaxFactor) * winMg.WorldToWindow(cameraOffset);
 
                     sprite.setPosition({screenPosition.x, screenPosition.y});
 
@@ -153,6 +159,7 @@ private:
 
     //Layer, Scale
     std::map<int, float> mParallax;
+    Point2D mParallaxCenter{};
 };
 
 }  // namespace ECSEngine

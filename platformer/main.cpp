@@ -72,7 +72,8 @@ std::string gResourcePath = getAssetPath();
         ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent, ECSEngine::AnimationComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
-void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file) {
+bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file,
+             ECSEngine::Point2D* worldMapCenter = nullptr) {
 
     ECSEngine::MapData background;
     ECSEngine::MapData foreground;
@@ -88,7 +89,7 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
     }
     catch(const std::runtime_error e) {
         std::cerr << e.what();
-        return;
+        return false;
     }
 
     try {
@@ -99,7 +100,14 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
     }
     catch(const std::runtime_error e) {
         std::cerr << e.what();
-        return;
+        return false;
+    }
+
+    if (worldMapCenter != nullptr) {
+        *worldMapCenter = ECSEngine::Point2D(
+            foreground.otlx + foreground.ogw * foreground.ow / 2.f,
+            foreground.otly + foreground.ogh * foreground.oh / 2.f
+        );
     }
 
     // Register parsed texture information into sprites
@@ -123,15 +131,17 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                     auto tile = entityManager.CreateEntity(name);
                     entityManager.AddComponent<ECSEngine::LocationComponent>(tile, ECSEngine::LocationComponent({background.otlx + rowsX * background.ow, background.otly + rowsY * background.oh}));
 
-                    ECSEngine::EntityID texID;
+                    ECSEngine::EntityID texID{};
+                    bool textureFound = false;
                     for (auto &e : background.entries) {
                         if (c == e.first) {
                             texID = e.second.id;
+                            textureFound = true;
                         }
                     }
-                    if(!texID) {
-                        std::cerr << "ERROR[main]: texID was not initialized.\n";
-                        return;
+                    if(!textureFound) {
+                        std::cerr << "ERROR[main]: No texture is defined for sky map character '" << c << "'.\n";
+                        return false;
                     }
 
                     ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, background.ow, background.oh), true);
@@ -169,7 +179,8 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                     auto tile = entityManager.CreateEntity(name);
                     entityManager.AddComponent<ECSEngine::LocationComponent>(tile, ECSEngine::LocationComponent({foreground.otlx + rowsX * foreground.ow, foreground.otly + rowsY * foreground.oh}));
 
-                    ECSEngine::EntityID texID;
+                    ECSEngine::EntityID texID{};
+                    bool textureFound = false;
                     ECSEngine::CollisionComponent colision{};
                     colision.doesDamage = 0;
                     colision.staticEntity = 1;
@@ -177,6 +188,7 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                     for (auto &e : foreground.entries) {
                         if (c == e.first) {
                             texID = e.second.id;
+                            textureFound = true;
                             if (c == 'S') {
                                 //Makes Spawner
                                 ECSEngine::SpawnComponent spawn{};
@@ -198,9 +210,9 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                         }
                     }
 
-                    if(!texID) {
-                        std::cerr << "ERROR[main]: texID was not initialized.\n";
-                        return;
+                    if(!textureFound) {
+                        std::cerr << "ERROR[main]: No texture is defined for world map character '" << c << "'.\n";
+                        return false;
                     }
 
                     entityManager.AddComponent<ECSEngine::CollisionComponent>(tile, colision);
@@ -217,6 +229,7 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
             }
         }
     }
+    return true;
 }
 
 ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManager, ECSEngine::SpriteManager& spriteManager) {
@@ -301,8 +314,13 @@ int main(int argc, char* argv[]) {
         }
 
     // Load maps
-    LoadMap(coreGame,"sky.map");
-    LoadMap(coreGame, "world.map");
+    if (!LoadMap(coreGame,"sky.map")) {
+        return 1;
+    }
+    ECSEngine::Point2D worldMapCenter;
+    if (!LoadMap(coreGame, "world.map", &worldMapCenter)) {
+        return 1;
+    }
 
     // Place player
     auto player = makePlayer(entityManager, spriteManager);
@@ -349,7 +367,9 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::AnimationSystem<COMPONENTS>>());
-    sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
+    auto spriteSystem = std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>();
+    spriteSystem->SetParallaxCenter(worldMapCenter);
+    sm.AddSystem(std::move(spriteSystem));
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
 
     // END SETUP - Core Gameplay Loop

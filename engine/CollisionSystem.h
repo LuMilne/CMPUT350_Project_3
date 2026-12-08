@@ -235,6 +235,7 @@ private:
     /**
      * @brief Applies a ScreenShake component to the camera if player impacts an obstacle at speed
      *
+     * @param scene the scene
      * @param manager the entity manager
      * @param velocity the player entity's current velocity
      */
