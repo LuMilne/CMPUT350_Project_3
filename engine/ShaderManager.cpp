@@ -1,11 +1,13 @@
 #include <cassert>
 #include <iostream>
+#include <utility>
 
 
 #include "ShaderManager.h"
 
+namespace ECSEngine {
 /**
- * @brief Creates and stores a vertex shader with a unique name in the shader manager
+ * @brief Creates and stores a vertex-only shader with a unique name in the shader manager
  * 
  * @param shaderPath the path to collect info for the shader
  * @param shaderName the key to search for the created shader
@@ -23,7 +25,27 @@ void ShaderManager::RegisterShader(const std::string &shaderPath, const std::str
         std::cerr << "ERROR[ShaderManager::RegisterShader]: Could not load filepath '" << shaderPath << "' into shader.\n";
         return;
     }
-    mShaders.emplace(shaderName, shader);
+    mShaders.emplace(shaderName, std::move(shader));
+}
+
+/**
+ * @brief Creates and stores a vertex/fragment shader pair with a unique name.
+ */
+void ShaderManager::RegisterShader(const std::string &vertexShaderPath,
+                                   const std::string &fragmentShaderPath,
+                                   const std::string &shaderName) {
+    if(mShaders.find(shaderName) != mShaders.end()) {
+        std::cerr << "ERROR[ShaderManager::RegisterShader]: Shader with name '" << shaderName << "' already exists.\n";
+        return;
+    }
+
+    sf::Shader shader;
+    if(!shader.loadFromFile(vertexShaderPath, fragmentShaderPath)) {
+        std::cerr << "ERROR[ShaderManager::RegisterShader]: Could not load shader files '"
+                  << vertexShaderPath << "' and '" << fragmentShaderPath << "'.\n";
+        return;
+    }
+    mShaders.emplace(shaderName, std::move(shader));
 }
 
 /**
@@ -37,7 +59,9 @@ void ShaderManager::RegisterShader(const std::string &shaderPath, const std::str
 sf::Shader *ShaderManager::GetShader(const std::string &shaderName) {
     auto it = mShaders.find(shaderName);
     if(it == mShaders.end()) {  // ERROR: shader not found
-        std::cerr << "ERROR[ShaderManager::GetShader]: Shader with name '" << shaderName << "'not found\n";
+        std::cerr << "ERROR[ShaderManager::GetShader]: Shader with name '" << shaderName << "' not found\n";
+        return nullptr;
     }   
-    return &(it->second);
+    return &it->second;
 }
+}  // namespace ECSEngine

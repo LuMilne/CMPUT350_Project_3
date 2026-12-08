@@ -11,6 +11,8 @@
 #include "MathUtil.h"
 #include "SpriteManager.h"
 #include "SystemManager.h"
+#include <SFML/Graphics/RenderStates.hpp>
+#include <SFML/Graphics/Shader.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
 
@@ -36,7 +38,7 @@ public:
                 mParallax[currLayer] = 0.1;
                 break;
             case 3:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 1;
                 break;
             case 4:
                 mParallax[currLayer] = 0;
@@ -59,9 +61,10 @@ public:
         auto& entMg = engine->GetEntityManager();
         auto& winMg = engine->GetWindowManager();
         auto& spriteMg = engine->GetSpriteManager();
+        auto& shaderMg = engine->GetShaderManager();
         auto window = winMg.GetWindow();
 
-        std::vector<std::pair<int, sf::Sprite>> drawSprites;
+        std::vector<DrawEntry> drawSprites;
         // Iterate and draw any entity with a SpriteComponent
         for(auto it = entMg.cbegin(); it != entMg.cend(); it++) {
             // Check for SpriteComponent and LocationComponent
@@ -110,7 +113,11 @@ public:
                     sprite.setScale({spriteComp.bounds.width / textureSize.x, spriteComp.bounds.height / textureSize.y});
                 }
 
-                drawSprites.emplace_back(spriteComp.currLayer, sprite);
+                sf::Shader* shader = nullptr;
+                if (!spriteComp.shaderName.empty()) {
+                    shader = shaderMg.GetShader(spriteComp.shaderName);
+                }
+                drawSprites.push_back({spriteComp.currLayer, sprite, shader});
 
                 // Draw sprite
                 //window->draw(sprite);
@@ -124,18 +131,26 @@ public:
         //});
         //Sort from: https://stackoverflow.com/questions/279854/how-do-i-sort-a-vector-of-pairs-based-on-the-second-element-of-the-pair
         //Accessed 2026-12-07 7:51
-        std::sort(drawSprites.begin(), drawSprites.end(), [](auto& a, auto& b) {
-            return a.first < b.first;
+        std::stable_sort(drawSprites.begin(), drawSprites.end(), [](const auto& a, const auto& b) {
+            return a.layer < b.layer;
         });
 
-        //Draw SPrites
+        // Draw sprites in layer order, applying each component's optional shader.
         for (const auto& entry : drawSprites) {
-            window->draw(entry.second);
+            sf::RenderStates states;
+            states.shader = entry.shader;
+            window->draw(entry.sprite, states);
         }
         return kContinue;
     }
 
 private:
+    struct DrawEntry {
+        int layer;
+        sf::Sprite sprite;
+        sf::Shader* shader;
+    };
+
     //Layer, Scale
     std::map<int, float> mParallax;
 };

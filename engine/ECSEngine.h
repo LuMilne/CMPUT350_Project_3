@@ -9,6 +9,7 @@
 #include "LocationComponent.h"
 #include "MathUtil.h"
 #include "ScoreComponent.h"
+#include "ShaderManager.h"
 #include "SoundManager.h"
 #include "SpawnComponent.h"
 #include "SpriteComponent.h"
@@ -31,6 +32,7 @@ template <typename... Components>
 class EngineView {
 public:
     virtual SoundManager& GetSoundManager() = 0;
+    virtual ShaderManager& GetShaderManager() = 0;
     virtual SpriteManager& GetSpriteManager() = 0;
     virtual EntityManager<Components...>& GetEntityManager() = 0;
     virtual WindowManager& GetWindowManager() = 0;
@@ -45,6 +47,8 @@ public:
     void Run();
 
     SoundManager& GetSoundManager() override { return mSoundManager; }
+
+    ShaderManager& GetShaderManager() override { return mShaderManager; }
 
     SpriteManager& GetSpriteManager() override { return mSpriteManager; }
 
@@ -79,6 +83,7 @@ private:
     EntityManager<Components...> mEntityManager;
     SystemManager<Components...> mSystemManager;
     SpriteManager mSpriteManager;
+    ShaderManager mShaderManager;
     SoundManager mSoundManager;
     WindowManager mWindowManager;
     std::vector<std::shared_ptr<SceneView<Components...>>> mScenes;

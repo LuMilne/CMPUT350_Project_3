@@ -1,7 +1,9 @@
+#include <filesystem>
 #include <fstream>
 #include <stdexcept>
-#include <filesystem>
 
+#include "AnimationComponent.h"
+#include "AnimationSystem.h"
 #include "CameraSystem.h"
 #include "CollisionComponent.h"
 #include "CollisionLateSystem.h"
@@ -12,6 +14,7 @@
 #include "InputComponent.h"
 #include "InputSystem.h"
 #include "LocationComponent.h"
+#include "MapParser.h"
 #include "MathUtil.h"
 #include "MovementSystem.h"
 #include "ScoreComponent.h"
@@ -22,6 +25,7 @@
 #include "SpriteManager.h"
 #include "SpriteSystem.h"
 #include "MapParser.h"
+#include "ShaderManager.h"
 
 namespace fs = std::filesystem;
 
@@ -64,7 +68,7 @@ std::string gResourcePath = getAssetPath();
     ECSEngine::LocationComponent, ECSEngine::MovementComponent, ECSEngine::CollisionComponent, \
         ECSEngine::SpriteComponent, ECSEngine::SpawnComponent, ECSEngine::CameraComponent,     \
         ECSEngine::CameraFollower, ECSEngine::InputComponent, ECSEngine::GravityComponent,     \
-        ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent
+        ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent, ECSEngine::AnimationComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
 void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file) {
@@ -126,7 +130,13 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                     }
 
                     ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, background.ow, background.oh), true);
-                    spriteComponent.currLayer = 0;
+                    if (c != 'w' && c != 'b') {
+                        spriteComponent.currLayer = 1;
+                    }if (c == 'v'){
+                        spriteComponent.currLayer = 2;
+                    }else {
+                        spriteComponent.currLayer = 0;
+                    }
                     entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, spriteComponent);
 
 
@@ -183,9 +193,13 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                         }
                     }
 
-                    entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, ECSEngine::SpriteComponent(texID, ECSEngine::Rect({0,0}, foreground.ow, foreground.oh), true));
-
                     entityManager.AddComponent<ECSEngine::CollisionComponent>(tile, colision);
+
+                    ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, foreground.ow, foreground.oh), true);
+
+                    spriteComponent.currLayer = 3;
+
+                    entityManager.AddComponent<ECSEngine::SpriteComponent>(tile, spriteComponent);
 
                     rowsX++;
                 }
@@ -198,12 +212,13 @@ void LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
 ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManager, ECSEngine::SpriteManager& spriteManager) {
     auto player = entityManager.CreateEntity("player");
 
-    auto texture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,0}, 128, 128));
+    auto texture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,640}, 128, 128));
     float playerScale = 0.7f;
     ECSEngine::SpriteComponent spriteComponent{};
     spriteComponent.textureID = texture;
     spriteComponent.bounds = ECSEngine::Rect({0,0}, 128 * playerScale, 128* playerScale);
     spriteComponent.worldSpace = true;
+    spriteComponent.shaderName = "coreShader";
     entityManager.AddComponent<ECSEngine::SpriteComponent>(player, spriteComponent);
 
     ECSEngine::CollisionComponent collisionComponent{};
@@ -228,6 +243,16 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
     inputComponent.lastDash = 0;
     entityManager.AddComponent<ECSEngine::InputComponent>(player, inputComponent);
 
+    ECSEngine::AnimationComponent animationComponent{};
+    auto jumpTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,0}, 128, 128));
+    auto runLeftTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,512}, 128, 128));
+    auto runRightTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,384}, 128, 128));
+    animationComponent.animations["jump"].frames.push_back(jumpTexture);
+    animationComponent.animations["runLeft"].frames.push_back(runLeftTexture);
+    animationComponent.animations["runRight"].frames.push_back(runRightTexture);
+    animationComponent.animations["normal"].frames.push_back(texture);
+    entityManager.AddComponent<ECSEngine::AnimationComponent>(player, animationComponent);
+
     return player;
 }
 
@@ -249,6 +274,14 @@ int main(int argc, char* argv[]) {
 
     ECSEngine::EntityManager<COMPONENTS>& entityManager = coreGame->GetEntityManager();
     ECSEngine::SpriteManager& spriteManager = coreGame->GetSpriteManager();
+
+    // Load shader
+    ECSEngine::ShaderManager& shaderManager = engine.GetShaderManager();
+    shaderManager.RegisterShader(
+        gResourcePath + "main.vert",
+        gResourcePath + "main.frag",
+        "coreShader"
+    );
 
     // Load sounds
     auto& soundManager = coreGame->GetSoundManager();
@@ -305,6 +338,7 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::AnimationSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
 
