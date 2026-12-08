@@ -86,6 +86,17 @@ void LoadMap(Engine& engine, const std::string& path, const std::string& file) {
         return;
     }
 
+    try {
+        if (!ECSEngine::ParseMap(gResourcePath, path, foreground)) {
+            std::cout << "gResourcePath: " << gResourcePath << '\n';
+            throw std::runtime_error("Failed to load map at path: " + gResourcePath + "world.map");
+        }
+    }
+    catch(const std::runtime_error e) {
+        std::cerr << e.what();
+        return;
+    }
+
     // Register parsed texture information into sprites
     for (auto& it: background.entries) {
         it.second.id = spriteManager.RegisterTexture(it.second.path, it.second.source);
