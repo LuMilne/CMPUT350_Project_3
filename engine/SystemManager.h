@@ -9,6 +9,7 @@ enum tSystemReturn { kContinue, kExit };
 
 template <typename... Components>
 class EngineView;
+template <typename... Components>
 class SceneView;
 
 template <typename... Components>
