@@ -32,8 +32,8 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
         sheetMade = true;
     }
 
-    int h = sourceRect.height;
-    int w = sourceRect.width;
+    int h = int(sourceRect.height);
+    int w = int(sourceRect.width);
 
     //Loads our image from texture location
     sf::Image im;
