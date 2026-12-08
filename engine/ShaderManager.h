@@ -10,7 +10,6 @@ class ShaderManager
 public:
 	ShaderManager() = default;
 	~ShaderManager() = default;
-	void RegisterShader(const std::string &shaderPath, const std::string &shaderName);
 	void RegisterShader(const std::string &vertexShaderPath, const std::string &fragmentShaderPath,
 	                    const std::string &shaderName);
 	sf::Shader *GetShader(const std::string &shaderName);
