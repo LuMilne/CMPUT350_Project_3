@@ -230,8 +230,8 @@ public:
     }
 
 private:
-    float shakeThreshold = 20.0f;
-    float impactScale = 0.5f;
+    float shakeThreshold = 22.0f;
+    float impactScale = 0.3f;
     /**
      * @brief Applies a ScreenShake component to the camera if player impacts an obstacle at speed
      *
