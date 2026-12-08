@@ -67,7 +67,7 @@ std::string gResourcePath = getAssetPath();
         ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
-void LoadMap(Engine& engine, const std::string& path, const std::string& file) {
+void LoadMap(Engine& engine, const std::string& file) {
 
     ECSEngine::MapData background;
     ECSEngine::MapData foreground;
@@ -76,7 +76,7 @@ void LoadMap(Engine& engine, const std::string& path, const std::string& file) {
     ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
 
     try {
-        if (!ECSEngine::ParseMap(gResourcePath, path, background)) {
+        if (!ECSEngine::ParseMap(gResourcePath, file, background)) {
             std::cout << "gResourcePath: " << gResourcePath << '\n';
             throw std::runtime_error("Failed to load map at path: " + gResourcePath + "sky.map");
         }
@@ -87,7 +87,7 @@ void LoadMap(Engine& engine, const std::string& path, const std::string& file) {
     }
 
     try {
-        if (!ECSEngine::ParseMap(gResourcePath, path, foreground)) {
+        if (!ECSEngine::ParseMap(gResourcePath, file, foreground)) {
             std::cout << "gResourcePath: " << gResourcePath << '\n';
             throw std::runtime_error("Failed to load map at path: " + gResourcePath + "world.map");
         }
@@ -238,7 +238,6 @@ int main(int argc, char* argv[]) {
     std::cout << "Usage: " << argv[0] << " [-path resource_path]\n";
     std::cout << "Using resource path: " << gResourcePath << "\n";
 
-    std::cout << "Made it to run!" << std::endl;
     // Engine test code
     Engine engine(1024, 768, "Test Engine");
 
@@ -253,8 +252,8 @@ int main(int argc, char* argv[]) {
         }
 
     // Load maps
-    LoadMap(engine, gResourcePath + "sky.map","sky.map");
-    LoadMap(engine, gResourcePath + "world.map", "world.map");
+    LoadMap(engine,"sky.map");
+    LoadMap(engine, "world.map");
 
     // Place player
     auto player = makePlayer(entityManager, spriteManager);

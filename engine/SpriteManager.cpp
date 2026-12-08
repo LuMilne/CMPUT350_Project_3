@@ -23,7 +23,7 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
     }
 
     //Sets up our blank sheet the first time
-    int sheetSize = 1024;
+    int sheetSize = 2048;
     if (!sheetMade) {
         const sf::Image sheet(sf::Vector2u(sheetSize, sheetSize), sf::Color::Transparent);
         if (!mTexture.loadFromImage(sheet)) {
