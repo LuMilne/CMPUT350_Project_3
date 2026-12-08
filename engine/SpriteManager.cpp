@@ -73,7 +73,7 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
     // Add texture to mTextures
     //mTextures.insert({nextID, std::move(subtexture)});
     // Construct a sprite and add to mSprites
-    mSpriteOld.insert({nextID, sf::Sprite(mTexture, sf::IntRect({dest.x, dest.y}, {w, h}))});
+    mSpriteOld.insert({nextID, sf::Sprite(mTexture, sf::IntRect({int(dest.x), int(dest.y)}, {w, h}))});
     assert(currentSize + 1 == mSpriteOld.size()); // Verify that element was added
     return nextID++;
 }
