@@ -15,6 +15,7 @@
 #include "GravitySystem.h"
 #include "InputComponent.h"
 #include "InputSystem.h"
+#include "LifetimeSystem.h"
 #include "LocationComponent.h"
 #include "MapParser.h"
 #include "MenuSystem.h"
@@ -71,7 +72,8 @@ std::string gResourcePath = getAssetPath();
     ECSEngine::LocationComponent, ECSEngine::MovementComponent, ECSEngine::CollisionComponent, \
         ECSEngine::SpriteComponent, ECSEngine::SpawnComponent, ECSEngine::CameraComponent,     \
         ECSEngine::CameraFollower, ECSEngine::InputComponent, ECSEngine::GravityComponent,     \
-        ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent, ECSEngine::AnimationComponent
+        ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent,         \
+        ECSEngine::AnimationComponent, ECSEngine::LifetimeComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
 bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file,
@@ -251,7 +253,7 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
     spriteComponent.textureID = texture;
     spriteComponent.bounds = ECSEngine::Rect({0,0}, 128 * playerScale, 128* playerScale);
     spriteComponent.worldSpace = true;
-    spriteComponent.shaderName = "coreShader";
+    spriteComponent.shaderName = "playerShader";
     entityManager.AddComponent<ECSEngine::SpriteComponent>(player, spriteComponent);
 
     ECSEngine::CollisionComponent collisionComponent{};
@@ -275,6 +277,9 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
     ECSEngine::InputComponent inputComponent{player};
     inputComponent.lastDash = 0;
     entityManager.AddComponent<ECSEngine::InputComponent>(player, inputComponent);
+
+    ECSEngine::LifetimeComponent lifetimeComponent{1800};
+    entityManager.AddComponent<ECSEngine::LifetimeComponent>(player, lifetimeComponent);
 
     ECSEngine::AnimationComponent animationComponent{};
     auto jumpTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,0}, 128, 128));
@@ -306,6 +311,11 @@ std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeGameScene(Engine* engine) 
         gResourcePath + "main.vert",
         gResourcePath + "main.frag",
         "coreShader"
+    );
+    shaderManager.RegisterShader(
+        gResourcePath + "main.vert",
+        gResourcePath + "decay.frag",
+        "playerShader"
     );
 
     // Load sounds
@@ -374,6 +384,7 @@ std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeGameScene(Engine* engine) 
     spriteSystem->SetParallaxCenter(worldMapCenter);
     sm.AddSystem(std::move(spriteSystem));
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::LifetimeSystem<COMPONENTS>>());
 
     return coreGame;
 }

@@ -163,6 +163,9 @@ public:
                 // Destroy star
                 removed.push_back(e);
                 manager.RemoveEntity(e);
+                // Extend player lifetime
+                auto& lifeComp = manager.template GetComponent<LifetimeComponent>(mPlayerId);
+                lifeComp.lifetime += 300;
                 continue;
             }
 
