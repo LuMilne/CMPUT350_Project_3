@@ -1,4 +1,0 @@
-An ABOUT.TXT file should be included that has any notes about the implementation, as well as a description of what was
-implemented by each team member. This should also document any code support provided by AI, or other resources such as
-stack overflow. (That is, code you didn’t write but got elsewhere.) You must include a log containing a complete
-transcript of all of the AI queries that were used for your project.
