@@ -98,6 +98,18 @@ private:
         else return diffToMin;
     }
 
+    /**
+      * @brief Sets camera to follow in either the x or y axis
+      *
+      * @param cameraPos camera position
+      * @param playerScreenLoc player location in screen space
+      * @param boundsSize our bounds in given direction
+      * @param playerVelocity players current velocity in given axis
+      * @param window Our window manager
+      *
+      * @returns Must call for both x and y if you want both directions. If you only want x, then just
+      * call for x.
+      */
     //Keeps the player within the bounds of the center of the screen roughly
     void followAxis(float& cameraPos, float playerScreenLoc, float boundsSize,
                 float playerVelocity, WindowManager& window) {
@@ -121,7 +133,7 @@ private:
            cameraPos = lerp(
                 cameraPos, cameraPos + worldVec, mv_alpha);
         }
-        //auto& playerMovement = manager.template GetComponent<MovementComponent>(player);
+
         // If player is not moving, track within 40% margins
         if(playerVelocity == 0.0f) {
             // Smooth-center player

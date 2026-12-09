@@ -26,6 +26,11 @@ public:
         return name;
     }
 
+    /**
+     * @brief sets an entities parallax based on their layer
+     *
+     * @param currLayer what layer our current entity is on
+     */
     void SetLayerParallax(int currLayer) {
         switch(currLayer) {
             case 0:
@@ -192,6 +197,15 @@ private:
 
     //If we hit a entity with a shader that doesnt match our current one, we draw everything batched already,
     //clear the batch, make a new one and keep going
+    /**
+     * @brief Our draw call for sprite batching, updates shader and texture in states, draws batch, then resets the batch
+     *
+     * @param spriteMg our sprite manager
+     * @param currentShader our current entities shader (if they have one, else nullptr)
+     * @param window a shared ptr to our render window
+     * @param spriteBatch our currently batched sprite vertex array
+     *
+     */
     void resetAndDraw(SpriteManager& spriteMg, const sf::Shader* currentShader, const std::shared_ptr<sf::RenderWindow>& window, sf::VertexArray& spriteBatch) {
         sf::RenderStates states;
         states.texture = &spriteMg.GetTexture();
