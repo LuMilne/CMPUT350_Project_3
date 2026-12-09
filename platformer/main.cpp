@@ -106,13 +106,6 @@ bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
         return false;
     }
 
-    if (worldMapCenter != nullptr) {
-        *worldMapCenter = ECSEngine::Point2D(
-            foreground.otlx + foreground.ogw * foreground.ow / 2.f,
-            foreground.otly + foreground.ogh * foreground.oh / 2.f
-        );
-    }
-
     // Register parsed texture information into sprites
     for (auto& it: background.entries) {
         it.second.id = spriteManager.RegisterTexture(it.second.path, it.second.source);
@@ -330,7 +323,7 @@ std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeGameScene(Engine* engine) 
         return nullptr;
     }
     ECSEngine::Point2D worldMapCenter;
-    if (!LoadMap(coreGame, "world.map", &worldMapCenter)) {
+    if (!LoadMap(coreGame, "world.map")) {
         std::cerr << "ERROR[main::makeGameScene] Failed to load 'world.map'.\n";
         return nullptr;
     }
