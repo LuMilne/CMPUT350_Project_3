@@ -23,6 +23,8 @@ public:
                 auto& location = manager.template GetComponent<LocationComponent>(mEntityID);
                 // auto& gravity = manager.template GetComponent<GravityComponent>(mEntityID);
 
+                movement.oldVelocity = movement.velocity;
+
                 location.loc.x += movement.velocity.x;
                 location.loc.y += movement.velocity.y;
             }

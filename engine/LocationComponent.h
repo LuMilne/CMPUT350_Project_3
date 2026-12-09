@@ -20,6 +20,7 @@ struct LocationComponent {
 
 struct MovementComponent {
     Point2D velocity;  // Velocity in pixels per second
+    Point2D oldVelocity = 0;
 };
 
 struct GravityComponent {
