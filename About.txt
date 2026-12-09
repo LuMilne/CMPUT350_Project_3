@@ -1,6 +1,10 @@
 Work Contributions:
  - Lucas Milne
-  - 
+  - Refactored Project2 Engine to fit Project3 Templates
+  - ShaderManager & initial shader setup
+  - Scene backend
+  - Start and Pause menus
+  - LifetimeComponent & Fragment Shaders (player time limit)
  - Cooper Sobey
   - 
 
