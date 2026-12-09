@@ -76,8 +76,7 @@ std::string gResourcePath = getAssetPath();
         ECSEngine::AnimationComponent, ECSEngine::LifetimeComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
-bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file,
-             ECSEngine::Point2D* worldMapCenter = nullptr) {
+bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file) {
 
     ECSEngine::MapData background;
     ECSEngine::MapData foreground;

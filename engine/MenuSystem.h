@@ -17,6 +17,9 @@
 
 namespace ECSEngine {
 
+/**
+ * @brief The start menu for the game. Handles user input when the scene containing this system runs.
+ */
 template <typename... Components>
 class StartSystem : public System<Components...> {
 public:
@@ -71,6 +74,14 @@ public:
     }
 
 protected:
+    /**
+     * @brief Handles user input when the Scene containing this system runs
+     * 
+     * @param keyPressed the keypress event being checked
+     * @param window a pointer to the window in case of a 'Quit' input
+     * 
+     * @returns status stating whether to quit or run the game
+     */
     virtual tSystemReturn HandleKeyInputs(
         const sf::Event::KeyPressed* keyPressed,
         std::shared_ptr<sf::RenderWindow> window) {
@@ -87,6 +98,9 @@ private:
     std::string mMessage;
 };
 
+/**
+ * @brief The pause menu for the game. Extends StartSystem to implement additional key inputs.
+ */
 template <typename... Components>
 class MenuSystem : public StartSystem<Components...> {
 public:
@@ -94,6 +108,14 @@ public:
         StartSystem<Components...>(fontPath, "Press Esc to resume\nPress q to exit\nPress r to restart") {}
 
 private:
+    /**
+     * @brief Handles user input when the Scene containing this system runs
+     * 
+     * @param keyPressed the keypress event being checked
+     * @param window a pointer to the window in case of a 'Quit' input
+     * 
+     * @returns status stating whether to close the game or handle another Scene
+     */
     tSystemReturn HandleKeyInputs(
         const sf::Event::KeyPressed* keyPressed,
         std::shared_ptr<sf::RenderWindow> window) override {
@@ -107,7 +129,6 @@ private:
         else if (keyPressed->code == sf::Keyboard::Key::Escape) { // Esc = Resume game
             return kExit;
         }
-        return kExit;   // Anything else = Run game
     }
 };
 

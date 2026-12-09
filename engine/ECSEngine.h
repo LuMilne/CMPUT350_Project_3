@@ -79,6 +79,10 @@ public:
 	{
         if(!mScenes.empty()) mScenes.pop_back();
 	}
+
+    /**
+     * @brief Clears the Scene stack and begins a new iteration of the core gameplay loop
+     */
     void Restart()
     {
         if (!mGameSceneFactory) {
@@ -95,6 +99,13 @@ public:
     using ScenePtr = std::shared_ptr<SceneView<Components...>>;
     using SceneFactory = std::function<ScenePtr()>;
 
+    /**
+     * @brief Stores a callback function to run makeGameScene from main.cpp
+     * 
+     * @param factory the callback function
+     * 
+     * @note see About.txt for AI use in implementing this function
+     */
     void SetGameSceneFactory(SceneFactory factory) {
         if (!factory) {
             throw std::invalid_argument("ECSEngine: game scene factory must be callable");
@@ -102,6 +113,13 @@ public:
         mGameSceneFactory = std::move(factory);
     }
 
+    /**
+     * @brief Stores a callback function to run makePauseScene from main.cpp
+     * 
+     * @param factory the callback function
+     * 
+     * @note see About.txt for AI use in implementing this function
+     */
     void SetPauseSceneFactory(SceneFactory factory) {
         if (!factory) {
             throw std::invalid_argument("ECSEngine: pause scene factory must be callable");
@@ -132,11 +150,14 @@ private:
 template <typename... Components>
 ECSEngine<Components...>::ECSEngine(unsigned int width, unsigned int height,
                                     const std::string& name)
-    : mWindowManager(width, height, name) {}
+                                    : mWindowManager(width, height, name) {}
 
 template <typename... Components>
 ECSEngine<Components...>::~ECSEngine() {}
 
+/**
+ * @brief Runs the Scene stack and manipulates it according to their return values
+ */
 template <typename... Components>
 void ECSEngine<Components...>::Run() {
     auto window = mWindowManager.GetWindow();
