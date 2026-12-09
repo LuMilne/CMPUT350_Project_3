@@ -21,10 +21,10 @@ public:
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
         // Get window
-        auto& winMg = engine->GetWindowManager();
+        auto& winMg = scene->GetWindowManager();
         auto window = winMg.GetWindow();
         // Get input component
-        auto& entMg = engine->GetEntityManager();
+        auto& entMg = scene->GetEntityManager();
         auto& inputStorage = entMg.template GetComponentStorage<InputComponent>();
         InputComponent& playerInput = inputStorage.mStorage[0]; // Player should be first and only entity with InputComponent
         // Get player entity
@@ -54,7 +54,12 @@ public:
         if(playerInput.keydown.any() || (~playerInput.keydown & playerInput.lastKeydown).any()) {
             auto& collComp = entMg.template GetComponent<CollisionComponent>(player->GetID());
             auto& moveComp = entMg.template GetComponent<MovementComponent>(player->GetID());
-            auto& soundMg = engine->GetSoundManager();
+            auto& soundMg = scene->GetSoundManager();
+
+            // New escape keypress
+            if(playerInput.keydown[Key::Escape] && !playerInput.lastKeydown[Key::Escape]) {
+                return kPause;
+            }
 
             // Left/right keypress
             if(playerInput.keydown[Key::Left] && playerInput.keydown[Key::Right]) {    // Simultaneous left/right commands cancel out

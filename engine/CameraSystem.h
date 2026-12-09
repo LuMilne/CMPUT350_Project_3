@@ -8,10 +8,12 @@
 #include "MathUtil.h"
 #include "SpriteComponent.h"
 #include "SystemManager.h"
+#include "WindowManager.h"
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
 
 namespace ECSEngine {
+class WindowManager;
 
 template <typename... Components>
 class CameraSystem : public System<Components...> {
@@ -22,8 +24,8 @@ public:
     }
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& manager = engine->GetEntityManager();
-        auto& window = engine->GetWindowManager();
+        auto& manager = scene->GetEntityManager();
+        auto& window = scene->GetWindowManager();
 
         //Checks if we have a camera id yet or not. Saves checking everytime as we only have one
         //  thing thats being followed by the camera
@@ -48,43 +50,11 @@ public:
         const auto& playerLoc = manager.template GetComponent<LocationComponent>(player);
         const Point2D playerScreenLoc = window.WorldToWindow(playerLoc.loc);
         const Rect bounds = window.GetWindowBounds();
-        float playerNormLoc = playerScreenLoc.x / bounds.width;
-        // Check hard boundaries (outer 10% margins)
-        if(playerNormLoc <= 0.1f || playerNormLoc >= 0.9f) {
-            // Hard-track player
-            float normVec = getVectorToBoundary(playerNormLoc, 0.1f, 0.9f);
-            // Convert vector to world-coordinates
-            float worldVec = window.WindowToWorld(normVec * bounds.width);
-            // Hard-translate camera
-            camera.position.x += worldVec;
-        }
-        // Check soft boundaries (outer 30% margins)
-        else if(playerNormLoc <= 0.3f || playerNormLoc >= 0.7f) {
-            // Smooth-track player
-            float normVec = getVectorToBoundary(playerNormLoc, 0.3f, 0.7f);
-            // Convert vector to world-coordinates
-            float worldVec = window.WindowToWorld(normVec * bounds.width);
-            // Smooth-translate camera
-            camera.position = lerp_x(
-                camera.position,
-                {camera.position.x + worldVec, camera.position.y},
-                mv_alpha
-            );
-        }
         auto& playerMovement = manager.template GetComponent<MovementComponent>(player);
-        // If player is not moving, track within 40% margins
-        if(playerMovement.velocity.x == 0.0f) {
-            // Smooth-center player
-            float normVec = getVectorToBoundary(playerNormLoc, 0.4f, 0.6f);
-            // Convert vector to world-coordinates
-            float worldVec = window.WindowToWorld(normVec * bounds.width);
-            // Smooth-translate camera
-            camera.position = lerp_x(
-                camera.position,
-                {camera.position.x + worldVec, camera.position.y},
-                st_alpha
-            );
-        }
+
+        followAxis(camera.position.x, playerScreenLoc.x, bounds.width, playerMovement.velocity.x, window);
+
+        followAxis(camera.position.y, playerScreenLoc.y, bounds.height, playerMovement.velocity.y, window);
 
         Point2D center = camera.position;
 
@@ -128,17 +98,54 @@ private:
         else return diffToMin;
     }
 
+    //Keeps the player within the bounds of the center of the screen roughly
+    void followAxis(float& cameraPos, float playerScreenLoc, float boundsSize,
+                float playerVelocity, WindowManager& window) {
+        float playerNormLoc = playerScreenLoc / boundsSize;
+        // Check hard boundaries (outer 10% margins)
+        if(playerNormLoc <= 0.1f || playerNormLoc >= 0.9f) {
+            // Hard-track player
+            float normVec = getVectorToBoundary(playerNormLoc, 0.1f, 0.9f);
+            // Convert vector to world-coordinates
+            float worldVec = window.WindowToWorld(normVec * boundsSize);
+            // Hard-translate camera
+            cameraPos += worldVec;
+        }
+        // Check soft boundaries (outer 30% margins)
+        else if(playerNormLoc <= 0.3f || playerNormLoc >= 0.7f) {
+            // Smooth-track player
+            float normVec = getVectorToBoundary(playerNormLoc, 0.3f, 0.7f);
+            // Convert vector to world-coordinates
+            float worldVec = window.WindowToWorld(normVec * boundsSize);
+            // Smooth-translate camera
+           cameraPos = lerp(
+                cameraPos, cameraPos + worldVec, mv_alpha);
+        }
+        //auto& playerMovement = manager.template GetComponent<MovementComponent>(player);
+        // If player is not moving, track within 40% margins
+        if(playerVelocity == 0.0f) {
+            // Smooth-center player
+            float normVec = getVectorToBoundary(playerNormLoc, 0.4f, 0.6f);
+            // Convert vector to world-coordinates
+            float worldVec = window.WindowToWorld(normVec * boundsSize);
+            // Smooth-translate camera
+            cameraPos = lerp(
+                cameraPos,
+                cameraPos + worldVec,
+                st_alpha
+            );
+        }
+    }
+
     Point2D lerp(Point2D a, Point2D b, float alpha) {
         return {
             (1-alpha) * a.x + alpha * b.x,
             (1-alpha) * a.y + alpha * b.y
         };
     }
-    Point2D lerp_x(Point2D a, Point2D b, float alpha) {
-        return {
-            (1-alpha) * a.x + alpha * b.x,
-            a.y
-        };
+
+    float lerp(float a, float b, float alpha) {
+        return (1-alpha) * a + alpha * b;
     }
 };
 

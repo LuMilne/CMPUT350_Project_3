@@ -15,7 +15,6 @@ public:
     SpriteID digitTextureID[10];
     EntityID digitID[3];
 
-private:
 };
 
 }  // namespace ECSEngine

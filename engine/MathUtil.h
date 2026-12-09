@@ -5,8 +5,6 @@
 
 namespace ECSEngine {
 
-#include <cstdio>
-
 struct Point2D {
     float x, y;
     Point2D(float x = 0, float y = 0) : x(x), y(y) {}
@@ -43,6 +41,8 @@ struct Circle {
 };
 
 struct Rect {
+    Rect() {}
+    Rect(Point2D point, float w, float h): topLeft(point), width(w), height(h) {}
     Point2D topLeft;
     float width, height;
 };

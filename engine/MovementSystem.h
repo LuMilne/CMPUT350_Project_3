@@ -12,8 +12,7 @@ public:
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
 
-        auto& manager = engine->GetEntityManager();
-        // auto& window = engine->GetWindowManager();
+        auto& manager = scene->GetEntityManager();
 
         for (auto& entities : manager) {
             if (manager.template HasComponent<MovementComponent>(entities.GetID()) && manager.template HasComponent<LocationComponent>(entities.GetID())) {
@@ -21,7 +20,8 @@ public:
 
                 auto& movement = manager.template GetComponent<MovementComponent>(mEntityID);
                 auto& location = manager.template GetComponent<LocationComponent>(mEntityID);
-                // auto& gravity = manager.template GetComponent<GravityComponent>(mEntityID);
+
+                movement.oldVelocity = movement.velocity;
 
                 location.loc.x += movement.velocity.x;
                 location.loc.y += movement.velocity.y;
