@@ -1,5 +1,8 @@
 #pragma once
 
+#include <functional>
+#include <stdexcept>
+#include <utility>
 #include <vector>
 
 #include "CameraComponent.h"
@@ -60,7 +63,8 @@ public:
 
     std::shared_ptr<SceneView<Components...>> GetScene()
 	{
-		return mScenes.back();
+        if(!mScenes.empty()) return mScenes.back();
+        return nullptr;
 	}
 	std::shared_ptr<SceneView<Components...>> MakeScene()
 	{
@@ -73,13 +77,44 @@ public:
 	}
 	void PopScene()
 	{
-		mScenes.pop_back();
+        if(!mScenes.empty()) mScenes.pop_back();
 	}
+    void Restart()
+    {
+        if (!mGameSceneFactory) {
+            throw std::logic_error("ECSEngine: game scene factory was not set");
+        }
+        auto coreGame = mGameSceneFactory();
+        if (!coreGame) {
+            throw std::logic_error("ECSEngine: game scene factory returned an empty scene");
+        }
+        mNewScenes.clear();
+        mScenes.clear();
+        mScenes.push_back(std::move(coreGame));
+    }
+    using ScenePtr = std::shared_ptr<SceneView<Components...>>;
+    using SceneFactory = std::function<ScenePtr()>;
+
+    void SetGameSceneFactory(SceneFactory factory) {
+        if (!factory) {
+            throw std::invalid_argument("ECSEngine: game scene factory must be callable");
+        }
+        mGameSceneFactory = std::move(factory);
+    }
+
+    void SetPauseSceneFactory(SceneFactory factory) {
+        if (!factory) {
+            throw std::invalid_argument("ECSEngine: pause scene factory must be callable");
+        }
+        mPauseSceneFactory = std::move(factory);
+    }
 
 private:
     bool ProcessEvents();
     void DebugDraw();
 
+    SceneFactory mGameSceneFactory;
+    SceneFactory mPauseSceneFactory;
     EntityManager<Components...> mEntityManager;
     SystemManager<Components...> mSystemManager;
     SpriteManager mSpriteManager;
@@ -106,18 +141,46 @@ template <typename... Components>
 void ECSEngine<Components...>::Run() {
     auto window = mWindowManager.GetWindow();
     std::cout << "ECSEngine::Run()\n";
-    while (window->isOpen()) {
-        // Clear window for new frame
+    // Stage first scene
+    if(mNewScenes.empty()) {
+        std::cerr << "ERROR[ECSEngine::Run]: No scenes were loaded.\n";
+        return;
+    }
+    mScenes.push_back(std::move(mNewScenes.back()));
+    mNewScenes.pop_back();
+    auto scene = GetScene();
+    // Run scenes
+    while (window->isOpen() && scene) {
+        // Add any new scenes to the top of the stack
+        while(!mNewScenes.empty()) {
+            mScenes.push_back(std::move(mNewScenes.back()));
+            mNewScenes.pop_back();
+            scene = GetScene();
+        }
         window->clear(sf::Color::Black);
-        mSystemManager.Run(this, nullptr);  // TODO: Implement scene handling and add in place of nullptr
-        // Display window
+        // Run scene on the top of the stack for one frame
+        const auto response = scene->DoOneFrame(this);
+        if(response == kSceneDone) {
+            // Remove a scene when it is done
+            PopScene();
+            scene = GetScene();
+        }
+        else if(response == kSceneRestart) {
+            Restart();
+            scene = GetScene();
+        }
+        else if(response == kScenePause) {
+            if (!mPauseSceneFactory) {
+                throw std::logic_error("ECSEngine: pause scene factory was not set");
+            }
+            auto pauseScene = mPauseSceneFactory();
+            if (!pauseScene) {
+                throw std::logic_error("ECSEngine: pause scene factory returned an empty scene");
+            }
+            AddScene(std::move(pauseScene));
+        }
         window->display();
     }
-
-    // Draw window
-    window->clear(sf::Color::Black);
-    window->display();
-    //TODO: We may need to handle scenes here so this part may not be done
 }
 
 template <typename... Components>

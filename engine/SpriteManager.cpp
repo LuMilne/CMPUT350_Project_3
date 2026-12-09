@@ -84,14 +84,6 @@ sf::Sprite& SpriteManager::GetSprite(SpriteID id) {
         throw std::runtime_error("Sprite not found");
     }
 
-    //static sf::Texture dummyTexture;
-    //static sf::Sprite dummy(dummyTexture);
-    //return dummy;
-
-    //TODO: IDEA
-    //Store sprites into the layers that they occupy so when we need to itterate through the sprites
-    //to see if its in layer we only need to itterate through the layer list
-
     return it->second;
 }
 

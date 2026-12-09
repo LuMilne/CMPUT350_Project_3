@@ -11,9 +11,6 @@ void SoundManager::RegisterSound(const std::string& soundPath, const std::string
 }
 
 sf::Sound& SoundManager::GetSound(const std::string& soundName) {
-    // static sf::SoundBuffer dummyBuffer;
-    // static sf::Sound dummy(dummyBuffer);
-    // return dummy;
     return mSound.at(soundName);
 }
 

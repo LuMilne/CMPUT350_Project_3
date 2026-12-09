@@ -29,39 +29,43 @@ public:
     void SetLayerParallax(int currLayer) {
         switch(currLayer) {
             case 0:
-                mParallax[currLayer] = 0.5;
+                mParallax[currLayer] = 0.5f;
                 break;
             case 1:
-                mParallax[currLayer] = 0.3;
+                mParallax[currLayer] = 0.3f;
                 break;
             case 2:
-                mParallax[currLayer] = 0.1;
+                mParallax[currLayer] = 0.1f;
                 break;
             case 3:
-                mParallax[currLayer] = 1;
+                mParallax[currLayer] = 1.f;
                 break;
             case 4:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 5:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 6:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 7:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
 
         }
     }
 
+    void SetParallaxCenter(const Point2D& center) {
+        mParallaxCenter = center;
+    }
+
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& entMg = engine->GetEntityManager();
-        auto& winMg = engine->GetWindowManager();
-        auto& spriteMg = engine->GetSpriteManager();
-        auto& shaderMg = engine->GetShaderManager();
+        auto& entMg = scene->GetEntityManager();
+        auto& winMg = scene->GetWindowManager();
+        auto& spriteMg = scene->GetSpriteManager();
+        auto& shaderMg = scene->GetShaderManager();
         auto window = winMg.GetWindow();
 
         std::vector<DrawEntry> drawSprites;
@@ -92,8 +96,10 @@ public:
                     //Parallax
                     //Maybe add an if statement or preset the parallax earlier for more control
                     SetLayerParallax(spriteComp.currLayer);
-                    float scale = 1 - (mParallax.find(spriteComp.currLayer) == mParallax.end() ? 1 : mParallax.find(spriteComp.currLayer)->second);
-                    screenPosition.x += scale * winMg.WorldToWindow(winMg.GetWorldCenter().x);
+                    const auto parallax = mParallax.find(spriteComp.currLayer);
+                    const float parallaxFactor = parallax == mParallax.end() ? 1.f : parallax->second;
+                    const float cameraOffset = winMg.GetWorldCenter().x - mParallaxCenter.x;
+                    screenPosition.x += (1.f - parallaxFactor) * winMg.WorldToWindow(cameraOffset);
 
                     sprite.setPosition({screenPosition.x, screenPosition.y});
 
@@ -113,10 +119,17 @@ public:
                     sprite.setScale({spriteComp.bounds.width / textureSize.x, spriteComp.bounds.height / textureSize.y});
                 }
 
+                // Handle attached shaders
                 sf::Shader* shader = nullptr;
                 if (!spriteComp.shaderName.empty()) {
                     shader = shaderMg.GetShader(spriteComp.shaderName);
-                }
+                    // Player shader loses opacity as lifetime trickles down
+                    if(entMg.template HasComponent<LifetimeComponent>(id)) {
+                        auto life = entMg.template GetComponent<LifetimeComponent>(id);
+                        float normLifetime = float(life.lifetime) / float(life.initialLifetime);
+                        shader->setUniform("remainingTime", normLifetime);
+                    }
+                } 
                 drawSprites.push_back({spriteComp.currLayer, sprite, shader});
 
                 // Draw sprite
@@ -135,12 +148,43 @@ public:
             return a.layer < b.layer;
         });
 
-        // Draw sprites in layer order, applying each component's optional shader.
+        sf::VertexArray spriteBatch (sf::PrimitiveType::Triangles);
+        sf::Shader* currShader = nullptr;
+
+        //Our sprite batching for a single draw call
         for (const auto& entry : drawSprites) {
-            sf::RenderStates states;
-            states.shader = entry.shader;
-            window->draw(entry.sprite, states);
-        }
+
+            if (entry.shader != currShader) {
+                resetAndDraw(spriteMg, currShader, window, spriteBatch);
+
+                currShader = entry.shader;
+            }
+
+            const sf::Rect location = entry.sprite.getGlobalBounds();
+            const sf::Rect atlasSample = entry.sprite.getTextureRect();
+
+            const sf::Vector2f sourcePos(atlasSample.position);
+            const sf::Vector2f sourceSize(atlasSample.size);
+
+            float x0 = location.position.x;
+            float y0 = location.position.y;
+            float u0 = sourcePos.x;
+            float v0 = sourcePos.y;
+
+            float x1 = x0 + location.size.x;
+            float y1 = y0 + location.size.y;
+            float u1 = u0 + sourceSize.x;
+            float v1 = v0 + sourceSize.y;
+
+            //Makes a rectangle out of triangles around out sprite
+            spriteBatch.append({{x0, y0}, sf::Color::White, {u0, v0}});
+            spriteBatch.append({{x1, y0}, sf::Color::White, {u1, v0}});
+            spriteBatch.append({{x0, y1}, sf::Color::White, {u0, v1}});
+            spriteBatch.append({{x1, y0}, sf::Color::White, {u1, v0}});
+            spriteBatch.append({{x1, y1}, sf::Color::White, {u1, v1}});
+            spriteBatch.append({{x0, y1}, sf::Color::White, {u0, v1}});}
+
+        resetAndDraw(spriteMg, currShader, window, spriteBatch);
         return kContinue;
     }
 
@@ -151,8 +195,19 @@ private:
         sf::Shader* shader;
     };
 
+    //If we hit a entity with a shader that doesnt match our current one, we draw everything batched already,
+    //clear the batch, make a new one and keep going
+    void resetAndDraw(SpriteManager& spriteMg, const sf::Shader* currentShader, const std::shared_ptr<sf::RenderWindow>& window, sf::VertexArray& spriteBatch) {
+        sf::RenderStates states;
+        states.texture = &spriteMg.GetTexture();
+        states.shader = currentShader;
+        window->draw(spriteBatch, states);
+        spriteBatch.clear();
+    }
+
     //Layer, Scale
     std::map<int, float> mParallax;
+    Point2D mParallaxCenter{};
 };
 
 }  // namespace ECSEngine
