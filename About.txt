@@ -24,7 +24,7 @@ AI Disclosure:
   - Getter function added in SpriteSystem.h
   - Conditional draw using existing shader in SpriteSystem.h (if component.shaderName != nullptr). Otherwise renders as in Project 2.
   - SpriteComponent edited to contain a key used for Shader reference in ShaderManager rather than direct object access.
- - Review: Edits were verified before committing to usage. Implementing shader usage in components implemented afterwards
+ - Review: Edits were verified before committing to usage.
 12/08/2026
  - AI used to resolve issue with calling scene creation functions within ECSEngine after some difficulty.
  - Prompt: "How to allow ECSEngine to call makePauseScene"
