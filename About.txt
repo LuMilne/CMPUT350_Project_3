@@ -19,3 +19,10 @@ AI Disclosure:
 External Code Sources (Segments commented in code):
  - https://stackoverflow.com/questions/279854/how-do-i-sort-a-vector-of-pairs-based-on-the-second-element-of-the-pair
   - SpriteSystem.h (line 145)
+
+  Who did what for Project 3:
+  Cooper:
+
+  Lucas:
+
+  
