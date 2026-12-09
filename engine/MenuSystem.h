@@ -90,10 +90,8 @@ private:
 template <typename... Components>
 class MenuSystem : public StartSystem<Components...> {
 public:
-    explicit MenuSystem(const std::string& fontPath)
-        : StartSystem<Components...>(
-            fontPath,
-            "press Esc to resume\npress q to exit\npress r to restart") {}
+    explicit MenuSystem(const std::string& fontPath): 
+        StartSystem<Components...>(fontPath, "Press Esc to resume\nPress q to exit\nPress r to restart") {}
 
 private:
     tSystemReturn HandleKeyInputs(
