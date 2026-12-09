@@ -1,6 +1,7 @@
 #pragma once
 
 #include <bitset>
+#include <cstdint>
 #include <unordered_map>
 
 #include "MathUtil.h"
@@ -36,6 +37,12 @@ struct GravityComponent {
 struct RespawnComponent {
     RespawnComponent(Point2D l): loc(l) {}
     Point2D loc;
+};
+
+struct LifetimeComponent {
+    LifetimeComponent(uint16_t t): lifetime(t), initialLifetime(t) {}
+    uint16_t lifetime;
+    uint16_t initialLifetime;
 };
 
 }  // namespace ECSEngine

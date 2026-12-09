@@ -22,7 +22,10 @@ class StartSystem : public System<Components...> {
 public:
     explicit StartSystem(
         const std::string& fontPath,
-        std::string prompt = "press any key to start\npress q to exit")
+        std::string prompt =    "You have 30 seconds.\n"
+                                "Collecting a crystal buys you 5 seconds.\n"
+                                "Press any key to start.\n"
+                                "Press q to exit.")
         : mMessage(std::move(prompt)) {
         // Load menu font
         if (!mFont.openFromFile(fontPath + "Kenney Future Narrow.ttf")) {

@@ -119,10 +119,17 @@ public:
                     sprite.setScale({spriteComp.bounds.width / textureSize.x, spriteComp.bounds.height / textureSize.y});
                 }
 
+                // Handle attached shaders
                 sf::Shader* shader = nullptr;
                 if (!spriteComp.shaderName.empty()) {
                     shader = shaderMg.GetShader(spriteComp.shaderName);
-                }
+                    // Player shader loses opacity as lifetime trickles down
+                    if(entMg.template HasComponent<LifetimeComponent>(id)) {
+                        auto life = entMg.template GetComponent<LifetimeComponent>(id);
+                        float normLifetime = float(life.lifetime) / float(life.initialLifetime);
+                        shader->setUniform("remainingTime", normLifetime);
+                    }
+                } 
                 drawSprites.push_back({spriteComp.currLayer, sprite, shader});
 
                 // Draw sprite
