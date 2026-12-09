@@ -29,39 +29,43 @@ public:
     void SetLayerParallax(int currLayer) {
         switch(currLayer) {
             case 0:
-                mParallax[currLayer] = 0.5;
+                mParallax[currLayer] = 0.5f;
                 break;
             case 1:
-                mParallax[currLayer] = 0.3;
+                mParallax[currLayer] = 0.3f;
                 break;
             case 2:
-                mParallax[currLayer] = 0.1;
+                mParallax[currLayer] = 0.1f;
                 break;
             case 3:
-                mParallax[currLayer] = 1;
+                mParallax[currLayer] = 1.f;
                 break;
             case 4:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 5:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 6:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
             case 7:
-                mParallax[currLayer] = 0;
+                mParallax[currLayer] = 0.f;
                 break;
 
         }
     }
 
+    void SetParallaxCenter(const Point2D& center) {
+        mParallaxCenter = center;
+    }
+
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& entMg = engine->GetEntityManager();
-        auto& winMg = engine->GetWindowManager();
-        auto& spriteMg = engine->GetSpriteManager();
-        auto& shaderMg = engine->GetShaderManager();
+        auto& entMg = scene->GetEntityManager();
+        auto& winMg = scene->GetWindowManager();
+        auto& spriteMg = scene->GetSpriteManager();
+        auto& shaderMg = scene->GetShaderManager();
         auto window = winMg.GetWindow();
 
         std::vector<DrawEntry> drawSprites;
@@ -92,8 +96,10 @@ public:
                     //Parallax
                     //Maybe add an if statement or preset the parallax earlier for more control
                     SetLayerParallax(spriteComp.currLayer);
-                    float scale = 1 - (mParallax.find(spriteComp.currLayer) == mParallax.end() ? 1 : mParallax.find(spriteComp.currLayer)->second);
-                    screenPosition.x += scale * winMg.WorldToWindow(winMg.GetWorldCenter().x);
+                    const auto parallax = mParallax.find(spriteComp.currLayer);
+                    const float parallaxFactor = parallax == mParallax.end() ? 1.f : parallax->second;
+                    const float cameraOffset = winMg.GetWorldCenter().x - mParallaxCenter.x;
+                    screenPosition.x += (1.f - parallaxFactor) * winMg.WorldToWindow(cameraOffset);
 
                     sprite.setPosition({screenPosition.x, screenPosition.y});
 
@@ -197,6 +203,7 @@ private:
 
     //Layer, Scale
     std::map<int, float> mParallax;
+    Point2D mParallaxCenter{};
 };
 
 }  // namespace ECSEngine

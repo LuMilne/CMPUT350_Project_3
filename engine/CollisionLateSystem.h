@@ -12,7 +12,7 @@ public:
     }
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& manager = engine->GetEntityManager();
+        auto& manager = scene->GetEntityManager();
 
         for (auto& entity : manager) {
             const EntityID entityID = entity.GetID();

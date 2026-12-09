@@ -1,9 +1,11 @@
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <functional>
 
 #include "AnimationComponent.h"
 #include "AnimationSystem.h"
+#include "CameraComponent.h"
 #include "CameraSystem.h"
 #include "CollisionComponent.h"
 #include "CollisionLateSystem.h"
@@ -15,6 +17,7 @@
 #include "InputSystem.h"
 #include "LocationComponent.h"
 #include "MapParser.h"
+#include "MenuSystem.h"
 #include "MathUtil.h"
 #include "MovementSystem.h"
 #include "ScoreComponent.h"
@@ -71,13 +74,14 @@ std::string gResourcePath = getAssetPath();
         ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent, ECSEngine::AnimationComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
-void LoadMap(Engine& engine, const std::string& file) {
+bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file,
+             ECSEngine::Point2D* worldMapCenter = nullptr) {
 
     ECSEngine::MapData background;
     ECSEngine::MapData foreground;
 
-    ECSEngine::EntityManager<COMPONENTS>& entityManager = engine.GetEntityManager();
-    ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
+    ECSEngine::EntityManager<COMPONENTS>& entityManager = scene->GetEntityManager();
+    ECSEngine::SpriteManager& spriteManager = scene->GetSpriteManager();
 
     try {
         if (!ECSEngine::ParseMap(gResourcePath, file, background)) {
@@ -87,7 +91,7 @@ void LoadMap(Engine& engine, const std::string& file) {
     }
     catch(const std::runtime_error e) {
         std::cerr << e.what();
-        return;
+        return false;
     }
 
     try {
@@ -98,7 +102,14 @@ void LoadMap(Engine& engine, const std::string& file) {
     }
     catch(const std::runtime_error e) {
         std::cerr << e.what();
-        return;
+        return false;
+    }
+
+    if (worldMapCenter != nullptr) {
+        *worldMapCenter = ECSEngine::Point2D(
+            foreground.otlx + foreground.ogw * foreground.ow / 2.f,
+            foreground.otly + foreground.ogh * foreground.oh / 2.f
+        );
     }
 
     // Register parsed texture information into sprites
@@ -122,11 +133,17 @@ void LoadMap(Engine& engine, const std::string& file) {
                     auto tile = entityManager.CreateEntity(name);
                     entityManager.AddComponent<ECSEngine::LocationComponent>(tile, ECSEngine::LocationComponent({background.otlx + rowsX * background.ow, background.otly + rowsY * background.oh}));
 
-                    ECSEngine::EntityID texID;
+                    ECSEngine::EntityID texID{};
+                    bool textureFound = false;
                     for (auto &e : background.entries) {
                         if (c == e.first) {
                             texID = e.second.id;
+                            textureFound = true;
                         }
+                    }
+                    if(!textureFound) {
+                        std::cerr << "ERROR[main]: No texture is defined for sky map character '" << c << "'.\n";
+                        return false;
                     }
 
                     ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, background.ow, background.oh), true);
@@ -164,7 +181,8 @@ void LoadMap(Engine& engine, const std::string& file) {
                     auto tile = entityManager.CreateEntity(name);
                     entityManager.AddComponent<ECSEngine::LocationComponent>(tile, ECSEngine::LocationComponent({foreground.otlx + rowsX * foreground.ow, foreground.otly + rowsY * foreground.oh}));
 
-                    ECSEngine::EntityID texID;
+                    ECSEngine::EntityID texID{};
+                    bool textureFound = false;
                     ECSEngine::CollisionComponent colision{};
                     colision.doesDamage = 0;
                     colision.staticEntity = 1;
@@ -172,6 +190,7 @@ void LoadMap(Engine& engine, const std::string& file) {
                     for (auto &e : foreground.entries) {
                         if (c == e.first) {
                             texID = e.second.id;
+                            textureFound = true;
                             if (c == 'S') {
                                 //Makes Spawner
                                 ECSEngine::SpawnComponent spawn{};
@@ -193,6 +212,11 @@ void LoadMap(Engine& engine, const std::string& file) {
                         }
                     }
 
+                    if(!textureFound) {
+                        std::cerr << "ERROR[main]: No texture is defined for world map character '" << c << "'.\n";
+                        return false;
+                    }
+
                     entityManager.AddComponent<ECSEngine::CollisionComponent>(tile, colision);
 
                     ECSEngine::SpriteComponent spriteComponent(texID, ECSEngine::Rect({0,0}, foreground.ow, foreground.oh), true);
@@ -207,6 +231,7 @@ void LoadMap(Engine& engine, const std::string& file) {
             }
         }
     }
+    return true;
 }
 
 ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManager, ECSEngine::SpriteManager& spriteManager) {
@@ -214,7 +239,7 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
 
     auto texture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,640}, 128, 128));
     float playerScale = 0.7f;
-    ECSEngine::SpriteComponent spriteComponent{};
+    ECSEngine::SpriteComponent spriteComponent;
     spriteComponent.textureID = texture;
     spriteComponent.bounds = ECSEngine::Rect({0,0}, 128 * playerScale, 128* playerScale);
     spriteComponent.worldSpace = true;
@@ -261,21 +286,14 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
     return player;
 }
 
-int main(int argc, char* argv[]) {
-    if (argc >= 3 && argv[1] == std::string("-path")) {
-        gResourcePath = argv[2];
-    }
-    std::cout << "Usage: " << argv[0] << " [-path resource_path]\n";
-    std::cout << "Using resource path: " << gResourcePath << "\n";
+std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeGameScene(Engine* engine) {
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> coreGame = engine->MakeScene();
 
-    // Engine test code
-    Engine engine(1024, 768, "Test Engine");
-
-    ECSEngine::EntityManager<COMPONENTS>& entityManager = engine.GetEntityManager();
-    ECSEngine::SpriteManager& spriteManager = engine.GetSpriteManager();
+    ECSEngine::EntityManager<COMPONENTS>& entityManager = coreGame->GetEntityManager();
+    ECSEngine::SpriteManager& spriteManager = coreGame->GetSpriteManager();
 
     // Load shader
-    ECSEngine::ShaderManager& shaderManager = engine.GetShaderManager();
+    ECSEngine::ShaderManager& shaderManager = coreGame->GetShaderManager();
     shaderManager.RegisterShader(
         gResourcePath + "main.vert",
         gResourcePath + "main.frag",
@@ -283,15 +301,22 @@ int main(int argc, char* argv[]) {
     );
 
     // Load sounds
-    auto& soundManager = engine.GetSoundManager();
+    auto& soundManager = coreGame->GetSoundManager();
     for (std::string name : {"error_008", "footstep_grass_003", "footstep_snow_001",
         "laserLarge_000", "sfx_gem", "sfx_jump", "sfx_jump-high"}) {
         soundManager.RegisterSound(gResourcePath + name + ".ogg", name);
         }
 
     // Load maps
-    LoadMap(engine,"sky.map");
-    LoadMap(engine, "world.map");
+    if (!LoadMap(coreGame,"sky.map")) {
+        std::cerr << "ERROR[main::makeGameScene] Failed to load 'sky.map'.\n";
+        return nullptr;
+    }
+    ECSEngine::Point2D worldMapCenter;
+    if (!LoadMap(coreGame, "world.map", &worldMapCenter)) {
+        std::cerr << "ERROR[main::makeGameScene] Failed to load 'world.map'.\n";
+        return nullptr;
+    }
 
     // Place player
     auto player = makePlayer(entityManager, spriteManager);
@@ -325,11 +350,11 @@ int main(int argc, char* argv[]) {
     camera.position = ECSEngine::Point2D(playerLoc.loc.x, playerLoc.loc.y - 128);
     camera.speed = 0;
     entityManager.AddComponent<ECSEngine::CameraComponent>(cameraEntity, camera);
-    entityManager.AddComponent<ECSEngine::CameraFollower>(cameraEntity, ECSEngine::CameraFollower(player));
+    entityManager.AddComponent<ECSEngine::CameraFollower>(cameraEntity, ECSEngine::CameraFollower{player});
 
 
     // Add all systems
-    auto& sm = engine.GetSystemManager();
+    auto& sm = coreGame->GetSystemManager();
     sm.AddSystem(std::make_unique<ECSEngine::CollisionLateSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::InputSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::GravitySystem<COMPONENTS>>());
@@ -338,9 +363,52 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::AnimationSystem<COMPONENTS>>());
-    sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
+    auto spriteSystem = std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>();
+    spriteSystem->SetParallaxCenter(worldMapCenter);
+    sm.AddSystem(std::move(spriteSystem));
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
 
+    return coreGame;
+}
+
+std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeStartScene(Engine* engine) {
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> startMenu = engine->MakeScene();
+
+    auto& sm = startMenu->GetSystemManager();
+    sm.AddSystem(std::make_unique<ECSEngine::StartSystem<COMPONENTS>>(gResourcePath));
+
+    return startMenu;
+}
+
+std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makePauseScene(Engine* engine) {
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> pauseMenu = engine->MakeScene();
+
+    auto& sm = pauseMenu->GetSystemManager();
+    sm.AddSystem(std::make_unique<ECSEngine::MenuSystem<COMPONENTS>>(gResourcePath));
+
+    return pauseMenu;
+}
+
+int main(int argc, char* argv[]) {
+    if (argc >= 3 && argv[1] == std::string("-path")) {
+        gResourcePath = argv[2];
+    }
+    std::cout << "Usage: " << argv[0] << " [-path resource_path]\n";
+    std::cout << "Using resource path: " << gResourcePath << "\n";
+
+    // Engine test code
+    Engine engine(1024, 768, "Test Engine");
+
+    engine.SetGameSceneFactory([&engine] {
+        return makeGameScene(&engine);
+    });
+    engine.SetPauseSceneFactory([&engine] {
+        return makePauseScene(&engine);
+    });
+
+    // Set initial scene stack
+    engine.AddScene(makeStartScene(&engine));
+    engine.AddScene(makeGameScene(&engine));
 
     engine.Run();
     return 0;

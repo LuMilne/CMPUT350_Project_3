@@ -29,8 +29,7 @@ public:
     }
 
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
-        auto& entMg = engine->GetEntityManager();
-        auto& winMg = engine->GetWindowManager();
+        auto& entMg = scene->GetEntityManager();
 
         for(auto it = entMg.cbegin(); it != entMg.cend(); it++) {
             // Check for SpriteComponent and AnimationComponent

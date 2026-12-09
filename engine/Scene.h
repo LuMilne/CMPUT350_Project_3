@@ -10,7 +10,7 @@
 */
 namespace ECSEngine {
 enum tSceneReturn {
-    kSceneContinue, kSceneDone
+    kSceneContinue, kSceneDone, kSceneRestart, kScenePause
 };
 template <typename... Components>
 class SceneView {
@@ -18,6 +18,9 @@ public:
     virtual EntityManager<Components...> &GetEntityManager() = 0;
     virtual WindowManager &GetWindowManager() = 0;
     virtual SystemManager<Components...> &GetSystemManager() = 0;
+    virtual SpriteManager &GetSpriteManager() = 0;
+    virtual SoundManager &GetSoundManager() = 0;
+    virtual ShaderManager &GetShaderManager() = 0;
     virtual tSceneReturn DoOneFrame(EngineView<Components...> *engine) = 0;
 };
 
@@ -25,32 +28,49 @@ template <typename... Components>
 class ECSScene : public SceneView<Components...>
 {
 public:
-    EntityManager<Components...> &GetEntityManager() override
-    {
-        return mEntityManager;
-    }
-    WindowManager &GetWindowManager() override
-    {
-        return mWindowManager;
-    }
-    SystemManager<Components...> &GetSystemManager() override
-    {
-        return mSystemManager;
-    }
+    EntityManager<Components...> &GetEntityManager() override { return mEntityManager; }
+    WindowManager &GetWindowManager() override { return mWindowManager; }
+    SystemManager<Components...> &GetSystemManager() override { return mSystemManager; }
+    SpriteManager &GetSpriteManager() override { return mSpriteManager; }
+    SoundManager& GetSoundManager() override { return mSoundManager; }
+    ShaderManager& GetShaderManager() override { return mShaderManager; }
+
     [[nodiscard]] tSceneReturn DoOneFrame(EngineView<Components...> *engine) override
     {
-        if (mSystemManager.Run(engine, this) == kExit)
-            return kSceneDone;
+        auto response = mSystemManager.Run(engine, this);
+        if(response == kExit) return kSceneDone;
+        else if(response == kRestart) return kSceneRestart;
+        else if(response == kPause) return kScenePause;
         return kSceneContinue;
+    }
+    tSceneReturn Run(EngineView<Components...> *engine)
+    {
+        auto window = mWindowManager.GetWindow();
+        tSceneReturn response = kSceneContinue;
+        std::cout << "ECSEngine::Run()\n";
+        while (window->isOpen() && response == kSceneContinue) {
+            // Clear window for new frame
+            window->clear(sf::Color::Black);
+            // Run core loop
+            response = mSystemManager.Run(engine, this);
+            // Display window
+            window->display();
+        }
+
+        // Draw window
+        window->clear(sf::Color::Black);
+        window->display();
+        return response;
     }
 private:
     template <typename... T>
     friend class ECSEngine;
-    ECSScene(WindowManager &windowManager)
-    :mWindowManager(windowManager.GetWindow())
-    {}
+    ECSScene(WindowManager &windowManager) :mWindowManager(windowManager) {}
     EntityManager<Components...> mEntityManager;
     SystemManager<Components...> mSystemManager;
-    WindowManager mWindowManager;
+    SpriteManager mSpriteManager;
+    SoundManager mSoundManager;
+    ShaderManager mShaderManager;
+    WindowManager& mWindowManager;
 };
 }
