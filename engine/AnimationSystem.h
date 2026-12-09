@@ -6,17 +6,11 @@
 #define PLATFORMER_ANIMATIONSYSTEM_H
 #pragma once
 
-#include <unordered_map>
-
 #include "AnimationComponent.h"
-#include "CameraComponent.h"
 #include "Entity.h"
 #include "LocationComponent.h"
-#include "MathUtil.h"
 #include "SpriteComponent.h"
 #include "SystemManager.h"
-#include <SFML/Graphics/Sprite.hpp>
-#include <SFML/Graphics/Texture.hpp>
 
 namespace ECSEngine {
 
@@ -44,6 +38,7 @@ public:
             if (entMg.template HasComponent<MovementComponent>(id)) {
                 const auto& movComp = entMg.template GetComponent<MovementComponent>(id);
                 const auto& vel = movComp.velocity;
+                //Checks velocity to see what animation needs to play
                 if (vel.y != 0) {
                     if (anim.current != "jump" && anim.current != "jumpStartStop") {
                         RunAnim(anim, "jumpStartStop");
@@ -69,8 +64,8 @@ public:
                 }
 
                 Animation& toDrawAnim = found->second;
-                //TODO: FINISH
-                //anim.frame only matters later when we add more animation frames
+
+                //Sets our animation frame for multiframe animations (changes every 3 ticks(frames), so abt 20 times a second)
                 if (++anim.ticks >= toDrawAnim.animationSpeed) {
                     anim.ticks = 0;
                     anim.frame = (anim.frame + 1) % toDrawAnim.frames.size();
@@ -78,13 +73,10 @@ public:
                 sprite.textureID = toDrawAnim.frames[anim.frame];
             }
         }
-        ++currentFrame;
         return kContinue;
     }
 
 private:
-
-    int currentFrame = 0;
     void RunAnim(AnimationComponent& anim, const std::string& name) {
         if (anim.current == name) {
             return;

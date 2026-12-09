@@ -243,16 +243,6 @@ public:
         return it;
     }
 
- //    // *Taken from template
- //    using tEntity = std::vector<Entity>;
-	// using const_iterator = tEntity::const_iterator;
- //    using iterator = tEntity::iterator;
-	// const_iterator cbegin() const { return mEntities.begin(); }
-	// const_iterator cend() const { return mEntities.end(); }
-	// iterator begin() { return mEntities.begin(); }
-	// iterator end() { return mEntities.end(); }
- //    // *
-
 private:
     /**
      * @brief Helper function for RemoveEntity that checks for and strips a component before removal

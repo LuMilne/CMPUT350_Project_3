@@ -66,7 +66,7 @@ std::string getAssetPath() {
 }
 
 std::string gResourcePath = getAssetPath();
-//std::string gResourcePath = "../assets/";
+
 #define COMPONENTS                                                                             \
     ECSEngine::LocationComponent, ECSEngine::MovementComponent, ECSEngine::CollisionComponent, \
         ECSEngine::SpriteComponent, ECSEngine::SpawnComponent, ECSEngine::CameraComponent,     \
@@ -121,7 +121,7 @@ bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
     }
 
 
-    //Makes the entites for the background and adds the components
+    //Background creation
     if (file == "sky.map") {
         {
             int rowsY = 0;
@@ -241,6 +241,7 @@ bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
     return true;
 }
 
+//Make Player entity
 ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManager, ECSEngine::SpriteManager& spriteManager) {
     auto player = entityManager.CreateEntity("player");
 
@@ -353,7 +354,6 @@ std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeGameScene(Engine* engine) 
     auto cameraEntity = entityManager.CreateEntity("Camera");
     const auto playerLoc = entityManager.GetComponent<ECSEngine::LocationComponent>(player);
     ECSEngine::CameraComponent camera{};
-    //TODO: THIS IS JUST TEMP VALUE MAKE PROPER LATER
     camera.position = ECSEngine::Point2D(playerLoc.loc.x, playerLoc.loc.y - 128);
     camera.speed = 0;
     entityManager.AddComponent<ECSEngine::CameraComponent>(cameraEntity, camera);

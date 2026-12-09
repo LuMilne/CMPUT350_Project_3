@@ -18,18 +18,12 @@ public:
     SpriteID textureID;
     Rect bounds;
     bool worldSpace;  // If false, this sprite is drawn in screen space instead of world space
-
-    //Test Ideas for part 3
-
     bool WorldScene = true;
 
-    //Could set the default to the game and then just change it for stuff that's on a different layer
+    //game default, anything else must be manually set (no parallax on layer 3)
     int currLayer = 3;
-    //Or
-    //enum Layer {Background1, Background2, Background3, Level, Pause, MainMenu};
 
     std::string shaderName;
-private:
 };
 
 }  // namespace ECSEngine

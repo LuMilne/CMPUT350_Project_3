@@ -45,8 +45,6 @@ public:
         return kContinue;
     }
 
-private:
-
 };
 
 

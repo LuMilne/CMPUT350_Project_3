@@ -47,11 +47,11 @@ public:
     tSystemReturn Run([[maybe_unused]] EngineView<Components...>* engine, SceneView<Components...>* scene) override {
         auto window = scene->GetWindowManager().GetWindow();
         while (const auto event = window->pollEvent()) {    // Handle input events that change game state
-            if (event->is<sf::Event::Closed>()) {   // Manuallly close window
+            if (event->template is<sf::Event::Closed>()) {   // Manuallly close window
                 window->close();
                 return kContinue;
             }
-            if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+            if (const auto* keyPressed = event->template getIf<sf::Event::KeyPressed>()) {
                 return HandleKeyInputs(keyPressed, window);
             }
         }

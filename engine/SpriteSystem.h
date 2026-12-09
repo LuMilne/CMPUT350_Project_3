@@ -141,15 +141,10 @@ public:
             return a.layer < b.layer;
         });
 
-        // Draw sprites in layer order, applying each component's optional shader.
-        // for (const auto& entry : drawSprites) {
-        //     sf::RenderStates states;
-        //     states.shader = entry.shader;
-        //     window->draw(entry.sprite, states);
-        // }
         sf::VertexArray spriteBatch (sf::PrimitiveType::Triangles);
         sf::Shader* currShader = nullptr;
 
+        //Our sprite batching for a single draw call
         for (const auto& entry : drawSprites) {
 
             if (entry.shader != currShader) {
@@ -193,6 +188,8 @@ private:
         sf::Shader* shader;
     };
 
+    //If we hit a entity with a shader that doesnt match our current one, we draw everything batched already,
+    //clear the batch, make a new one and keep going
     void resetAndDraw(SpriteManager& spriteMg, const sf::Shader* currentShader, const std::shared_ptr<sf::RenderWindow>& window, sf::VertexArray& spriteBatch) {
         sf::RenderStates states;
         states.texture = &spriteMg.GetTexture();

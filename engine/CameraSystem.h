@@ -55,43 +55,6 @@ public:
         followAxis(camera.position.x, playerScreenLoc.x, bounds.width, playerMovement.velocity.x, window);
 
         followAxis(camera.position.y, playerScreenLoc.y, bounds.height, playerMovement.velocity.y, window);
-        // float playerNormLoc = playerScreenLoc.x / bounds.width;
-        // // Check hard boundaries (outer 10% margins)
-        // if(playerNormLoc <= 0.1f || playerNormLoc >= 0.9f) {
-        //     // Hard-track player
-        //     float normVec = getVectorToBoundary(playerNormLoc, 0.1f, 0.9f);
-        //     // Convert vector to world-coordinates
-        //     float worldVec = window.WindowToWorld(normVec * bounds.width);
-        //     // Hard-translate camera
-        //     camera.position.x += worldVec;
-        // }
-        // // Check soft boundaries (outer 30% margins)
-        // else if(playerNormLoc <= 0.3f || playerNormLoc >= 0.7f) {
-        //     // Smooth-track player
-        //     float normVec = getVectorToBoundary(playerNormLoc, 0.3f, 0.7f);
-        //     // Convert vector to world-coordinates
-        //     float worldVec = window.WindowToWorld(normVec * bounds.width);
-        //     // Smooth-translate camera
-        //     camera.position = lerp_x(
-        //         camera.position,
-        //         {camera.position.x + worldVec, camera.position.y},
-        //         mv_alpha
-        //     );
-        // }
-        // auto& playerMovement = manager.template GetComponent<MovementComponent>(player);
-        // // If player is not moving, track within 40% margins
-        // if(playerMovement.velocity.x == 0.0f) {
-        //     // Smooth-center player
-        //     float normVec = getVectorToBoundary(playerNormLoc, 0.4f, 0.6f);
-        //     // Convert vector to world-coordinates
-        //     float worldVec = window.WindowToWorld(normVec * bounds.width);
-        //     // Smooth-translate camera
-        //     camera.position = lerp_x(
-        //         camera.position,
-        //         {camera.position.x + worldVec, camera.position.y},
-        //         st_alpha
-        //     );
-        // }
 
         Point2D center = camera.position;
 
@@ -135,6 +98,7 @@ private:
         else return diffToMin;
     }
 
+    //Keeps the player within the bounds of the center of the screen roughly
     void followAxis(float& cameraPos, float playerScreenLoc, float boundsSize,
                 float playerVelocity, WindowManager& window) {
         float playerNormLoc = playerScreenLoc / boundsSize;
