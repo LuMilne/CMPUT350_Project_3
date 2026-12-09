@@ -1,3 +1,9 @@
+Work Contributions:
+ - Lucas Milne
+  - 
+ - Cooper Sobey
+  - 
+
 AI Disclosure:
 12/07/2026
  - AI used to speed up refactoring process in order to have functional shader performance before Dec 7 11:59pm
