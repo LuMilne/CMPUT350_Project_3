@@ -1,3 +1,19 @@
+Work Contributions:
+ - Lucas Milne
+  - Refactored Project2 Engine to fit Project3 Templates
+  - ShaderManager & initial shader setup
+  - Scene backend
+  - Start and Pause menus
+  - LifetimeComponent & Fragment Shaders (player time limit)
+ - Cooper Sobey
+  - Animation work
+  - Making a unified sprite sheet (the sprite atlas)
+  - Sprite batching (some work on making shaders work as well)
+  - Parallax
+  - Map redesign
+  - Adjusted Camera to work in Y direction as well
+  - Bug Fix
+
 AI Disclosure:
 12/07/2026
  - AI used to speed up refactoring process in order to have functional shader performance before Dec 7 11:59pm
@@ -8,7 +24,7 @@ AI Disclosure:
   - Getter function added in SpriteSystem.h
   - Conditional draw using existing shader in SpriteSystem.h (if component.shaderName != nullptr). Otherwise renders as in Project 2.
   - SpriteComponent edited to contain a key used for Shader reference in ShaderManager rather than direct object access.
- - Review: Edits were verified before committing to usage. Implementing shader usage in components implemented afterwards
+ - Review: Edits were verified before committing to usage.
 12/08/2026
  - AI used to resolve issue with calling scene creation functions within ECSEngine after some difficulty.
  - Prompt: "How to allow ECSEngine to call makePauseScene"

@@ -35,6 +35,13 @@ public:
     SoundManager& GetSoundManager() override { return mSoundManager; }
     ShaderManager& GetShaderManager() override { return mShaderManager; }
 
+    /**
+     * @brief runs a frame of the scene and reports status
+     * 
+     * @param engine the ECSEngine managing this Scene
+     * 
+     * @returns kSceneContinue if this Scene continues to run, or another status if Scene must change
+     */
     [[nodiscard]] tSceneReturn DoOneFrame(EngineView<Components...> *engine) override
     {
         auto response = mSystemManager.Run(engine, this);
@@ -43,6 +50,13 @@ public:
         else if(response == kPause) return kScenePause;
         return kSceneContinue;
     }
+    /**
+     * @brief runs this Scene continuously
+     * 
+     * @param engine the ECSEngine managing this Scene
+     * 
+     * @returns Scene status when scene must change
+     */
     tSceneReturn Run(EngineView<Components...> *engine)
     {
         auto window = mWindowManager.GetWindow();
