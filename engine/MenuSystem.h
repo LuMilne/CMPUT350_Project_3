@@ -22,7 +22,10 @@ class StartSystem : public System<Components...> {
 public:
     explicit StartSystem(
         const std::string& fontPath,
-        std::string prompt = "collect 5 relics to win\npress any key to start\npress q to exit")
+        std::string prompt =    "You have 30 seconds to collect 5 crystals.\n"
+                                "Collecting a crystal buys you 5 seconds.\n"
+                                "Press any key to start.\n"
+                                "Press q to exit.")
         : mMessage(std::move(prompt)) {
         // Load menu font
         if (!mFont.openFromFile(fontPath + "Kenney Future Narrow.ttf")) {
@@ -87,10 +90,8 @@ private:
 template <typename... Components>
 class MenuSystem : public StartSystem<Components...> {
 public:
-    explicit MenuSystem(const std::string& fontPath)
-        : StartSystem<Components...>(
-            fontPath,
-            "press Esc to resume\npress q to exit\npress r to restart") {}
+    explicit MenuSystem(const std::string& fontPath): 
+        StartSystem<Components...>(fontPath, "Press Esc to resume\nPress q to exit\nPress r to restart") {}
 
 private:
     tSystemReturn HandleKeyInputs(
