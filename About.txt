@@ -2,7 +2,13 @@ Work Contributions:
  - Lucas Milne
   - 
  - Cooper Sobey
-  - 
+  - Animation work
+  - Making a unified sprite sheet (the sprite atlas)
+  - Sprite batching (some work on making shaders work as well)
+  - Parallax
+  - Map redesign
+  - Adjusted Camera to work in Y direction as well
+  - Bug Fix
 
 AI Disclosure:
 12/07/2026
