@@ -22,7 +22,7 @@ class StartSystem : public System<Components...> {
 public:
     explicit StartSystem(
         const std::string& fontPath,
-        std::string prompt =    "You have 30 seconds.\n"
+        std::string prompt =    "You have 30 seconds to collect 5 crystals.\n"
                                 "Collecting a crystal buys you 5 seconds.\n"
                                 "Press any key to start.\n"
                                 "Press q to exit.")
