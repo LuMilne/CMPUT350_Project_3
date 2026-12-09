@@ -67,6 +67,7 @@ public:
         for (EntityID e : mTiles) {
             const auto& tileCol = manager.template GetComponent<CollisionComponent>(e);
             const auto& tileLoc = manager.template GetComponent<LocationComponent>(e);
+            bool collided = false;
 
 
             //Convert to window coords to ensure both are in the same space. Then calc bounding boxes with location accounted for
@@ -98,24 +99,40 @@ public:
                 playerLoc.loc.y -= window.WindowToWorld(bottom);
                 playerMovement.velocity.y = 0;
                 playerCol.onGround = 1;
+                if (tileCol.doesDamage == 1) {
+                    collided = true;
+                }
             // Right Col
             } else if (oldBox.topLeft.x + oldBox.width <= tileWindow.topLeft.x) {
                 screenShake(scene, manager, playerMovement.velocity);
                 playerLoc.loc.x -= window.WindowToWorld(right);
                 playerMovement.velocity.x = 0;
                 playerCol.onRightWall = 1;
+                if (tileCol.doesDamage == 1) {
+                    collided = true;
+                }
             // Left Col
             } else if (oldBox.topLeft.x >= tileWindow.topLeft.x + tileWindow.width) {
                 screenShake(scene, manager, playerMovement.velocity);
                 playerLoc.loc.x += window.WindowToWorld(left);
                 playerMovement.velocity.x = 0;
                 playerCol.onLeftWall = 1;
+                if (tileCol.doesDamage == 1) {
+                    collided = true;
+                }
             // Top Col
             } else if (oldBox.topLeft.y >= tileWindow.topLeft.y + tileWindow.height) {
                 screenShake(scene, manager, playerMovement.velocity);
                 playerLoc.loc.y += window.WindowToWorld(top);
                 playerMovement.velocity.y = 0;
                 playerCol.onCeiling = 1;
+                if (tileCol.doesDamage == 1) {
+                    collided = true;
+                }
+            }
+
+            if (collided) {
+                return kRestart;
             }
         }
         // Star collisions
