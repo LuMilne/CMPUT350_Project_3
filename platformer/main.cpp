@@ -206,6 +206,13 @@ bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
                             } if (c == 'x') {
                                 colision.doesDamage = 1;
                             }
+
+                            if (c == 's') {
+                                ECSEngine::MovementComponent movement{0};
+                                entityManager.AddComponent<ECSEngine::MovementComponent>(tile, movement);
+
+                                colision.staticEntity = 0;
+                            }
                             //Sets the entities colision box
                             colision.collisionBox = e.second.bounds;
                             colision.previousCollisionBox = e.second.bounds;
@@ -252,7 +259,7 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
     collisionComponent.staticEntity = 0;
     entityManager.AddComponent<ECSEngine::CollisionComponent>(player, collisionComponent);
 
-    ECSEngine::LocationComponent locationComponent{{768, 512}};
+    ECSEngine::LocationComponent locationComponent{{448, 1472}};
     entityManager.AddComponent<ECSEngine::LocationComponent>(player, locationComponent);
 
     ECSEngine::MovementComponent movementComponent{{0, 0}};
