@@ -56,6 +56,11 @@ public:
             auto& moveComp = entMg.template GetComponent<MovementComponent>(player->GetID());
             auto& soundMg = scene->GetSoundManager();
 
+            // New escape keypress
+            if(playerInput.keydown[Key::Escape] && !playerInput.lastKeydown[Key::Escape]) {
+                return kPause;
+            }
+
             // Left/right keypress
             if(playerInput.keydown[Key::Left] && playerInput.keydown[Key::Right]) {    // Simultaneous left/right commands cancel out
                 playerStop(moveComp.velocity);

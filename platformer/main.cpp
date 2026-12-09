@@ -1,6 +1,7 @@
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <functional>
 
 #include "AnimationComponent.h"
 #include "AnimationSystem.h"
@@ -16,6 +17,7 @@
 #include "InputSystem.h"
 #include "LocationComponent.h"
 #include "MapParser.h"
+#include "MenuSystem.h"
 #include "MathUtil.h"
 #include "MovementSystem.h"
 #include "ScoreComponent.h"
@@ -279,21 +281,8 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
     return player;
 }
 
-int main(int argc, char* argv[]) {
-    if (argc >= 3 && argv[1] == std::string("-path")) {
-        gResourcePath = argv[2];
-    }
-    std::cout << "Usage: " << argv[0] << " [-path resource_path]\n";
-    std::cout << "Using resource path: " << gResourcePath << "\n";
-
-    // Engine test code
-    Engine engine(1024, 768, "Test Engine");
-
-    // Setup initial Scenes for gameplay
-
-    // SETUP - Core Gameplay Loop
-    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> coreGame = engine.MakeScene();
-    engine.AddScene(coreGame); 
+std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeGameScene(Engine* engine) {
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> coreGame = engine->MakeScene();
 
     ECSEngine::EntityManager<COMPONENTS>& entityManager = coreGame->GetEntityManager();
     ECSEngine::SpriteManager& spriteManager = coreGame->GetSpriteManager();
@@ -315,11 +304,13 @@ int main(int argc, char* argv[]) {
 
     // Load maps
     if (!LoadMap(coreGame,"sky.map")) {
-        return 1;
+        std::cerr << "ERROR[main::makeGameScene] Failed to load 'sky.map'.\n";
+        return nullptr;
     }
     ECSEngine::Point2D worldMapCenter;
     if (!LoadMap(coreGame, "world.map", &worldMapCenter)) {
-        return 1;
+        std::cerr << "ERROR[main::makeGameScene] Failed to load 'world.map'.\n";
+        return nullptr;
     }
 
     // Place player
@@ -372,11 +363,47 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::move(spriteSystem));
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
 
-    // END SETUP - Core Gameplay Loop
+    return coreGame;
+}
 
-    // SETUP - Start Menu
-    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> startMenu = engine.MakeScene();
-    engine.AddScene(startMenu);
+std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makeStartScene(Engine* engine) {
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> startMenu = engine->MakeScene();
+
+    auto& sm = startMenu->GetSystemManager();
+    sm.AddSystem(std::make_unique<ECSEngine::StartSystem<COMPONENTS>>(gResourcePath));
+
+    return startMenu;
+}
+
+std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> makePauseScene(Engine* engine) {
+    std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> pauseMenu = engine->MakeScene();
+
+    auto& sm = pauseMenu->GetSystemManager();
+    sm.AddSystem(std::make_unique<ECSEngine::MenuSystem<COMPONENTS>>(gResourcePath));
+
+    return pauseMenu;
+}
+
+int main(int argc, char* argv[]) {
+    if (argc >= 3 && argv[1] == std::string("-path")) {
+        gResourcePath = argv[2];
+    }
+    std::cout << "Usage: " << argv[0] << " [-path resource_path]\n";
+    std::cout << "Using resource path: " << gResourcePath << "\n";
+
+    // Engine test code
+    Engine engine(1024, 768, "Test Engine");
+
+    engine.SetGameSceneFactory([&engine] {
+        return makeGameScene(&engine);
+    });
+    engine.SetPauseSceneFactory([&engine] {
+        return makePauseScene(&engine);
+    });
+
+    // Set initial scene stack
+    engine.AddScene(makeStartScene(&engine));
+    engine.AddScene(makeGameScene(&engine));
 
     engine.Run();
     return 0;

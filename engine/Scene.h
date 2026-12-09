@@ -10,7 +10,7 @@
 */
 namespace ECSEngine {
 enum tSceneReturn {
-    kSceneContinue, kSceneDone
+    kSceneContinue, kSceneDone, kSceneRestart, kScenePause
 };
 template <typename... Components>
 class SceneView {
@@ -37,19 +37,22 @@ public:
 
     [[nodiscard]] tSceneReturn DoOneFrame(EngineView<Components...> *engine) override
     {
-        if(!mSystemManager.Run(engine, this))
-            return kSceneDone;
+        auto response = mSystemManager.Run(engine, this);
+        if(response == kExit) return kSceneDone;
+        else if(response == kRestart) return kSceneRestart;
+        else if(response == kPause) return kScenePause;
         return kSceneContinue;
     }
-    void Run(EngineView<Components...> *engine)
+    tSceneReturn Run(EngineView<Components...> *engine)
     {
         auto window = mWindowManager.GetWindow();
+        tSceneReturn response = kSceneContinue;
         std::cout << "ECSEngine::Run()\n";
-        while (window->isOpen()) {
+        while (window->isOpen() && response == kSceneContinue) {
             // Clear window for new frame
             window->clear(sf::Color::Black);
             // Run core loop
-            mSystemManager.Run(engine, this);
+            response = mSystemManager.Run(engine, this);
             // Display window
             window->display();
         }
@@ -57,6 +60,7 @@ public:
         // Draw window
         window->clear(sf::Color::Black);
         window->display();
+        return response;
     }
 private:
     template <typename... T>

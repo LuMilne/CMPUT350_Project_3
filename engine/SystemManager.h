@@ -5,7 +5,7 @@
 
 namespace ECSEngine {
 
-enum tSystemReturn { kContinue, kExit };
+enum tSystemReturn { kContinue, kExit, kRestart, kPause };
 
 template <typename... Components>
 class EngineView;
@@ -23,16 +23,14 @@ public:
 template <typename... Components>
 class SystemManager {
 public:
-    bool Run(EngineView<Components...> *engine, SceneView<Components...> *scene) {
+    tSystemReturn Run(EngineView<Components...> *engine, SceneView<Components...> *scene) {
         for (auto& system : mSystems) {
             auto response = system->Run(engine, scene);
-            if (response == kExit)  // system wants to exit
-            {
-                std::cout << system->GetName() << " requested exit from system manager\n";
-                return false;
+            if (response != kContinue) {
+                return response;
             }
         }
-        return true;
+        return kContinue;
     }
     void AddSystem(std::unique_ptr<System<Components...>>&& system) {
         mSystems.push_back(std::move(system));
