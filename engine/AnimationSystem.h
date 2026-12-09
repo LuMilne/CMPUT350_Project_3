@@ -22,6 +22,7 @@ public:
         return name;
     }
 
+
     tSystemReturn Run(EngineView<Components...>* engine, SceneView<Components...> *scene) override {
         auto& entMg = scene->GetEntityManager();
 
@@ -77,6 +78,16 @@ public:
     }
 
 private:
+
+    /**
+ * @brief Sets our animation components "current" texture to the name given if its different
+ *
+ * @param anim animation component
+ * @param name Name in the map for our animation. i.e. jump, run, etc.
+ *
+ * @note Just sets the animation components current string field which is used to update our sprites
+ * textureId later
+ */
     void RunAnim(AnimationComponent& anim, const std::string& name) {
         if (anim.current == name) {
             return;

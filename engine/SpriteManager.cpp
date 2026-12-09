@@ -7,6 +7,14 @@
 
 namespace ECSEngine {
 
+/**
+     * @brief Where we register textures and build our sprite atlas
+     *
+     * @param texturePath the path to our texture
+     * @param sourceRect our rectangle used for selecting a sprite on the sprite sheet
+     *
+     * @returns the spriteID for the texture
+     */
 SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Rect& sourceRect) {
     // Load subtexture (******** maybe dont need this anymore **********)
     sf::Texture subtexture;
@@ -45,7 +53,7 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
     //Builds an image(tex) that well be using to add to spritesheet
     //In case our texture is smaller than the bounding box, we have a transparent background
     sf::Image tex(sf::Vector2u(w, h), sf::Color::Transparent);
-    //tex.copy(im, {0,0}, sf::IntRect({static_cast<int>(sourceRect.topLeft.x), static_cast<int>(sourceRect.topLeft.y)}, {w, h}));
+
     if (!tex.copy(im, {0,0}, sf::IntRect({static_cast<int>(sourceRect.topLeft.x), static_cast<int>(sourceRect.topLeft.y)}, {w, h}))) {
         throw std::runtime_error("Failed to load " + texturePath);
     }
@@ -70,8 +78,6 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
 
     size_t currentSize = mSpriteOld.size();
 
-    // Add texture to mTextures
-    //mTextures.insert({nextID, std::move(subtexture)});
     // Construct a sprite and add to mSprites
     mSpriteOld.insert({nextID, sf::Sprite(mTexture, sf::IntRect({int(dest.x), int(dest.y)}, {w, h}))});
     assert(currentSize + 1 == mSpriteOld.size()); // Verify that element was added

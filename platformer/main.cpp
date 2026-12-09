@@ -76,6 +76,15 @@ std::string gResourcePath = getAssetPath();
         ECSEngine::AnimationComponent, ECSEngine::LifetimeComponent
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 
+/**
+     * @brief Builds the map from out .map files
+     *
+     * @param scene our current scene
+     * @param file the file we want to load
+     *
+     *@returns bool for if map was loaded or not
+     * @note Chooses how to load each map based off dictionaries.
+     */
 bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std::string& file) {
 
     ECSEngine::MapData background;
@@ -104,13 +113,6 @@ bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
     catch(const std::runtime_error e) {
         std::cerr << e.what();
         return false;
-    }
-
-    if (worldMapCenter != nullptr) {
-        *worldMapCenter = ECSEngine::Point2D(
-            foreground.otlx + foreground.ogw * foreground.ow / 2.f,
-            foreground.otly + foreground.ogh * foreground.oh / 2.f
-        );
     }
 
     // Register parsed texture information into sprites
@@ -243,6 +245,14 @@ bool LoadMap(std::shared_ptr<ECSEngine::SceneView<COMPONENTS>> scene, const std:
 }
 
 //Make Player entity
+/**
+     * @brief Builds our player entity
+     *
+     * @param entityManager our entity manager
+     * @param spriteManager our sprite manager
+     *
+     * @returns The entityId for our player entity
+     */
 ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManager, ECSEngine::SpriteManager& spriteManager) {
     auto player = entityManager.CreateEntity("player");
 
