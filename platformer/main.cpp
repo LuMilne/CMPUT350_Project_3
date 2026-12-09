@@ -270,11 +270,16 @@ ECSEngine::EntityID makePlayer(ECSEngine::EntityManager<COMPONENTS>& entityManag
 
     ECSEngine::AnimationComponent animationComponent{};
     auto jumpTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,0}, 128, 128));
-    auto runLeftTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,512}, 128, 128));
-    auto runRightTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,384}, 128, 128));
+    auto jumpStartStopTexture = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,768}, 128, 128));
+    auto runRightTexture1 = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,128}, 128, 128));
+    auto runRightTexture2 = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,256}, 128, 128));
+    auto runRightTexture3 = spriteManager.RegisterTexture(gResourcePath + "spritesheet-characters-default.png", ECSEngine::Rect({0,384}, 128, 128));
+
     animationComponent.animations["jump"].frames.push_back(jumpTexture);
-    animationComponent.animations["runLeft"].frames.push_back(runLeftTexture);
-    animationComponent.animations["runRight"].frames.push_back(runRightTexture);
+    animationComponent.animations["jumpStartStop"].frames.push_back(jumpStartStopTexture);
+    animationComponent.animations["run"].frames.push_back(runRightTexture1);
+    animationComponent.animations["run"].frames.push_back(runRightTexture2);
+    animationComponent.animations["run"].frames.push_back(runRightTexture3);
     animationComponent.animations["normal"].frames.push_back(texture);
     entityManager.AddComponent<ECSEngine::AnimationComponent>(player, animationComponent);
 

@@ -142,11 +142,47 @@ public:
         });
 
         // Draw sprites in layer order, applying each component's optional shader.
+        // for (const auto& entry : drawSprites) {
+        //     sf::RenderStates states;
+        //     states.shader = entry.shader;
+        //     window->draw(entry.sprite, states);
+        // }
+        sf::VertexArray spriteBatch (sf::PrimitiveType::Triangles);
+        sf::Shader* currShader = nullptr;
+
         for (const auto& entry : drawSprites) {
-            sf::RenderStates states;
-            states.shader = entry.shader;
-            window->draw(entry.sprite, states);
-        }
+
+            if (entry.shader != currShader) {
+                resetAndDraw(spriteMg, currShader, window, spriteBatch);
+
+                currShader = entry.shader;
+            }
+
+            const sf::Rect location = entry.sprite.getGlobalBounds();
+            const sf::Rect atlasSample = entry.sprite.getTextureRect();
+
+            const sf::Vector2f sourcePos(atlasSample.position);
+            const sf::Vector2f sourceSize(atlasSample.size);
+
+            float x0 = location.position.x;
+            float y0 = location.position.y;
+            float u0 = sourcePos.x;
+            float v0 = sourcePos.y;
+
+            float x1 = x0 + location.size.x;
+            float y1 = y0 + location.size.y;
+            float u1 = u0 + sourceSize.x;
+            float v1 = v0 + sourceSize.y;
+
+            //Makes a rectangle out of triangles around out sprite
+            spriteBatch.append({{x0, y0}, sf::Color::White, {u0, v0}});
+            spriteBatch.append({{x1, y0}, sf::Color::White, {u1, v0}});
+            spriteBatch.append({{x0, y1}, sf::Color::White, {u0, v1}});
+            spriteBatch.append({{x1, y0}, sf::Color::White, {u1, v0}});
+            spriteBatch.append({{x1, y1}, sf::Color::White, {u1, v1}});
+            spriteBatch.append({{x0, y1}, sf::Color::White, {u0, v1}});}
+
+        resetAndDraw(spriteMg, currShader, window, spriteBatch);
         return kContinue;
     }
 
@@ -156,6 +192,14 @@ private:
         sf::Sprite sprite;
         sf::Shader* shader;
     };
+
+    void resetAndDraw(SpriteManager& spriteMg, const sf::Shader* currentShader, const std::shared_ptr<sf::RenderWindow>& window, sf::VertexArray& spriteBatch) {
+        sf::RenderStates states;
+        states.texture = &spriteMg.GetTexture();
+        states.shader = currentShader;
+        window->draw(spriteBatch, states);
+        spriteBatch.clear();
+    }
 
     //Layer, Scale
     std::map<int, float> mParallax;

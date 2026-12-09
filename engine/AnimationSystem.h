@@ -42,18 +42,25 @@ public:
             auto& sprite = entMg.template GetComponent<SpriteComponent>(id);
 
             if (entMg.template HasComponent<MovementComponent>(id)) {
-                const auto& vel = entMg.template GetComponent<MovementComponent>(id).velocity;
+                const auto& movComp = entMg.template GetComponent<MovementComponent>(id);
+                const auto& vel = movComp.velocity;
                 if (vel.y != 0) {
-                    //Jump Anim
-                    RunAnim(anim, "jump");
-                } else if (vel.x > 0) {
+                    if (anim.current != "jump" && anim.current != "jumpStartStop") {
+                        RunAnim(anim, "jumpStartStop");
+                    }else {
+                        RunAnim(anim, "jump");
+                    }
+
+                } else if (vel.x > 0 || vel.x < 0) {
                     //Run Anim
-                    RunAnim(anim, "runRight");
-                } else if (vel.x < 0) {
-                    //Run Anim
-                    RunAnim(anim, "runLeft");
+                    RunAnim(anim, "run");
+
                 }else {
-                    RunAnim(anim, "normal");
+                    if (anim.current == "jump") {
+                        RunAnim(anim, "jumpStartStop");
+                    }else {
+                        RunAnim(anim, "normal");
+                    }
                 }
 
                 auto found = anim.animations.find(anim.current);
@@ -64,19 +71,27 @@ public:
                 Animation& toDrawAnim = found->second;
                 //TODO: FINISH
                 //anim.frame only matters later when we add more animation frames
+                if (++anim.ticks >= toDrawAnim.animationSpeed) {
+                    anim.ticks = 0;
+                    anim.frame = (anim.frame + 1) % toDrawAnim.frames.size();
+                }
                 sprite.textureID = toDrawAnim.frames[anim.frame];
             }
         }
+        ++currentFrame;
         return kContinue;
     }
 
 private:
 
+    int currentFrame = 0;
     void RunAnim(AnimationComponent& anim, const std::string& name) {
         if (anim.current == name) {
             return;
         }
         anim.current = name;
+        anim.frame = 0;
+        anim.ticks = 0;
     }
 };
 

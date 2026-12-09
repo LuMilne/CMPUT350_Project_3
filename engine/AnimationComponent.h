@@ -20,7 +20,7 @@ namespace ECSEngine {
 
 struct Animation {
     std::vector<SpriteID> frames;
-    int animationSpeed = 2;
+    int animationSpeed = 3;
 };
 
 struct AnimationComponent {
